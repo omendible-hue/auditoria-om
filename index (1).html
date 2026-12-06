@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a2230">
+<title>Auditoría O&amp;M Campo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#101a26;--mut:#556476;--line:#cfd7df;--head:#0a2230;--acc:#0a7d73;--accink:#fff;--ok:#13783f;--warn:#9a6200;--bad:#b3261e;--okbg:#dff3e7;--warnbg:#fdefd2;--badbg:#fbe1df;--field:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1218;--card:#161f29;--ink:#e8eef4;--mut:#9aabbd;--line:#2c3a48;--head:#06141c;--acc:#3fd6c8;--accink:#04201d;--ok:#5fd694;--warn:#ffc252;--bad:#ff8a80;--okbg:#12331f;--warnbg:#3a2c0c;--badbg:#401a18;--field:#0f1720}}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;background:var(--head);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:17px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{background:transparent;color:#fff;border:1px solid #ffffff55;min-height:36px}
+main{max-width:760px;margin:0 auto;padding:12px 12px calc(90px + env(safe-area-inset-bottom))}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;text-align:center;padding:8px 2px;color:var(--mut);text-decoration:none;font-size:12px}
+nav a span{display:block;font-size:20px;line-height:1.2}
+nav a.on{color:var(--acc);font-weight:700;box-shadow:inset 0 3px var(--acc)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.tabs a,.chip{white-space:nowrap;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 14px;text-decoration:none;font-size:14px;min-height:36px}
+.tabs a.on,.chip.on{background:var(--head);color:#fff;border-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{font-size:16px;margin-bottom:8px}
+.card h3{font-size:14px;margin:12px 0 6px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:8px}
+input,select,textarea{display:block;width:100%;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:44px;margin-top:3px}
+textarea{min-height:76px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+input:disabled,select:disabled,textarea:disabled{opacity:.75}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 8px}
+button,.btn{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:9px 14px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.pri,.btn.pri{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+button.dan{color:var(--bad);border-color:var(--bad)}
+button.sm{min-height:36px;padding:5px 10px;font-size:13px}
+button:disabled{opacity:.45}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row.sp{justify-content:space-between}
+.full{width:100%}
+.mut{color:var(--mut);font-size:13px}
+.tag{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700;background:var(--bg);color:var(--ink)}
+.tag.ok{background:var(--okbg);color:var(--ok)}.tag.warn{background:var(--warnbg);color:var(--warn)}.tag.bad{background:var(--badbg);color:var(--bad)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+.kpi small{color:var(--mut)}
+.item{display:block;width:100%;text-align:left;text-decoration:none;color:inherit;border-top:1px solid var(--line);padding:10px 0}
+.item:first-of-type{border-top:0}
+table.par{width:100%;border-collapse:collapse;table-layout:fixed}
+table.par th{font-size:12px;color:var(--mut);font-weight:600;padding:2px 3px;text-align:center}
+table.par th:first-child,table.par td:first-child{width:27%;text-align:left;font-size:13px}
+table.par td{padding:3px;vertical-align:middle}
+table.par input{padding:8px 4px;text-align:center;font-variant-numeric:tabular-nums;margin:0}
+input.oot{background:var(--badbg);border-color:var(--bad)}
+input.chg{border:2px solid var(--acc);font-weight:700}
+.derived{font-size:13px;margin-top:8px}
+.derived .tag{margin:0 4px 4px 0}
+svg.rose{width:100%;max-width:280px;display:block;margin:6px auto}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
+.seg button{border:0;border-radius:0;min-height:40px;min-width:48px;padding:4px 8px;font-size:12px;border-left:1px solid var(--line)}
+.seg button.on.ok{background:var(--ok);color:var(--card)}.seg button.on.nok{background:var(--bad);color:var(--card)}.seg button.on.na{background:var(--mut);color:var(--card)}
+.chk{border-top:1px solid var(--line);padding:9px 0}
+.chk .row{flex-wrap:nowrap;justify-content:space-between}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}
+.ph{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;aspect-ratio:1;background:var(--bg)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;cursor:pointer}
+.slot{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:8px 0;flex-wrap:wrap}
+.slot .photos{width:100%;margin:0}
+.filebtn{position:relative;overflow:hidden}
+.filebtn input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+#modal{position:fixed;inset:0;z-index:20;background:#0009;display:none;align-items:flex-end;justify-content:center}
+#modal.on{display:flex}
+#modal .box{background:var(--card);width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px calc(16px) calc(16px + env(safe-area-inset-bottom))}
+#modal img.big{width:100%;border-radius:8px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;z-index:30;background:#101a26;color:#fff;padding:10px 16px;border-radius:9px;font-size:14px;display:none;max-width:90%;border:1px solid var(--acc)}
+.dial{font-size:64px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;line-height:1.1;margin:8px 0}
+.warnbox{background:var(--warnbg);color:var(--warn);border-radius:9px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+pre.msg{white-space:pre-wrap;word-break:break-word;background:var(--bg);border-radius:8px;padding:10px;font:13px/1.45 ui-monospace,monospace;margin-bottom:10px}
+canvas.sign{width:100%;height:150px;border:1px dashed var(--mut);border-radius:8px;background:#fff;touch-action:none}
+#print{display:none}
+@media print{header,nav,main,#modal,#toast{display:none!important}#print{display:block}body{background:#fff}}
+@media (max-width:430px){.g3{grid-template-columns:1fr 1fr}}
+
+.bar{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;padding:6px 0;min-height:40px;font-weight:400}
+.bar .n{width:128px;font-size:13px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .t{flex:1;height:12px;background:var(--bg);border-radius:6px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--acc);border-radius:6px}
+.bar b{width:26px;text-align:right;font-variant-numeric:tabular-nums}
+.health{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
+.health.ok{color:var(--ok)}.health.warn{color:var(--warn)}.health.bad{color:var(--bad)}
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.alert{border-top:1px solid var(--line);padding:9px 0}
+.alert:first-of-type{border-top:0}
+select.res{font-weight:700}
+.tabs.sub a{padding:5px 12px;font-size:13px;min-height:32px}
+input.oot,select.oot{background:var(--badbg);border-color:var(--bad)}
+.bar .n{width:150px;white-space:normal;line-height:1.2;overflow:visible}
+</style>
+</head>
+<body>
+<header><button id="back" aria-label="Volver" hidden>‹</button><h1 id="title">Auditoría O&amp;M Campo</h1></header>
+<main></main>
+<nav><a href="#/home" data-v="home"><span>🏠</span>Inicio</a><a href="#/audits" data-v="audits"><span>📋</span>Auditorías</a><a href="#/findings" data-v="findings"><span>⚠️</span>Hallazgos</a><a href="#/tools" data-v="tools"><span>🧭</span>Herramientas</a><a href="#/settings" data-v="settings"><span>⚙️</span>Ajustes</a></nav>
+<div id="modal"></div><div id="toast" role="status"></div><div id="print"></div>
+<script>
+'use strict';
+const VERSION='1.0.0';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const now=()=>new Date().toISOString();
+const num=v=>{if(v===null||v===undefined)return null;const s=String(v).trim().replace(',','.');if(s==='')return null;const n=Number(s);return Number.isFinite(n)?n:null};
+const r1=n=>n===null?null:Math.round(n*10)/10;
+const fmt=n=>n===null||n===undefined?'—':String(r1(n)).replace('.',S.settings.dec);
+const pad=n=>String(n).padStart(2,'0');
+const dt=iso=>{if(!iso)return'—';const d=new Date(iso);return`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const today=()=>{const d=new Date();return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const slug=s=>String(s||'sitio').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9_-]+/g,'_').slice(0,60)||'sitio';
+const getPath=(o,p)=>p.split('.').reduce((a,k)=>a?.[k],o);
+const setPath=(o,p,v)=>{const k=p.split('.'),last=k.pop();k.reduce((a,x)=>a[x]??(a[x]={}),o)[last]=v};
+
+/* ---------- Catálogos ---------- */
+const AREAS=['FLM (mantenimiento)','Energía','Seguridad','Transmisión','Implementación','RNO (Optimización RF)','Operaciones (NOC)','Acceso / Gestión de sitios','O&M (propio)'];
+const SEVS={'Crítica':{c:'bad',d:'Sitio fuera de servicio o riesgo inminente a personas o activos'},'Alta':{c:'bad',d:'Riesgo de caída de servicio o de pérdida de activos'},'Media':{c:'warn',d:'Degradación o incumplimiento que puede escalar'},'Baja':{c:'',d:'Mejora o mantenimiento preventivo'}};
+const slaH=s=>num(S.settings.sla[s])??72;
+const STATES=['Abierto','Escalado','En proceso','Resuelto','Cerrado'];
+const DONE=['Resuelto','Cerrado'];
+const CATS={'Baterías':'Energía','Rectificador / cuadro de fuerza':'Energía','Energía comercial / tablero AC':'Energía','Motogenerador':'FLM (mantenimiento)','Climatización':'FLM (mantenimiento)','Impermeabilización / techos':'FLM (mantenimiento)','Obras civiles':'FLM (mantenimiento)','Torre / estructura':'Implementación','SPAT / pararrayos':'FLM (mantenimiento)','Aseo y maleza':'FLM (mantenimiento)','Seguridad industrial (HSE)':'FLM (mantenimiento)','Hurto':'Seguridad','Vandalismo':'Seguridad','Cerca perimetral / cerraduras':'Seguridad','Acceso / comunidad':'Acceso / Gestión de sitios','Transmisión':'Transmisión','Antenas / RF':'RNO (Optimización RF)','Alarmas / servicio':'Operaciones (NOC)','Otro':'O&M (propio)'};
+const INCIDENT=['Hurto','Vandalismo'];
+const VISIT_REASONS=['Auditoría programada','Supervisión de mantenimiento FLM','Seguimiento de hallazgos','Post-falla / emergencia','Hurto / vandalismo','Caso solicitado por RNO','Entrega / recepción de obra'];
+const SAFETY=[['perm','Acceso al sitio autorizado'],['zona','Entorno seguro para el personal (sin riesgo de seguridad personal)'],['checkin','Check-in con supervisor o NOC al llegar'],['ats','Análisis de riesgo (ATS) realizado'],['epp','EPP completo (casco, botas, guantes dieléctricos; arnés si sube)'],['elec','Riesgo eléctrico controlado (no se trabaja en tableros energizados sin autorización)'],['clima','Condiciones climáticas aptas'],['fauna','Sin riesgo de fauna o insectos en el acceso y la sala']];
+const CHECK=[
+['Acceso y entorno',[['acc_veh','Acceso vehicular y peatonal transitable','Acceso / comunidad'],['acc_com','Sin conflicto con la comunidad o el propietario del terreno','Acceso / comunidad'],['acc_cerca','Cerca perimetral completa y sin daños','Cerca perimetral / cerraduras'],['acc_llav','Portón, chapas y candados operativos','Cerca perimetral / cerraduras'],['acc_maleza','Sitio limpio, sin maleza ni basura acumulada','Aseo y maleza'],['acc_dren','Drenajes y canaletas despejados','Obras civiles'],['acc_ilum','Iluminación exterior operativa','Energía comercial / tablero AC']]],
+['Seguridad física',[['seg_hurto','Sin faltantes de equipos, cables o baterías','Hurto'],['seg_vand','Sin señales de vandalismo o intrusión','Vandalismo'],['seg_cand','Chapas y candados de sala y gabinetes originales','Cerca perimetral / cerraduras'],['seg_alarm','Sensores de intrusión o cámaras operativos (si aplica)','Hurto'],['seg_vig','Vigilancia presente (si aplica)','Hurto']]],
+['Obras civiles e infraestructura',[['civ_base','Fundaciones y base de torre sin grietas ni asentamientos','Obras civiles'],['civ_sala','Paredes, piso y techo de la sala sin grietas','Obras civiles'],['civ_imp','Impermeabilización: sin filtraciones ni humedad','Impermeabilización / techos'],['civ_puer','Puertas y ventanas de la sala cierran y sellan','Obras civiles'],['civ_band','Bandejas, canalizaciones y pasamuros sellados','Obras civiles'],['civ_tor','Torre sin corrosión ni deformaciones','Torre / estructura'],['civ_torn','Tornillería completa y ajustada','Torre / estructura'],['civ_bal','Balizaje operativo','Torre / estructura'],['civ_esc','Escalera y línea de vida en buen estado','Seguridad industrial (HSE)']]],
+['Energía',[['en_tab','Tablero AC, breakers y acometida en buen estado','Energía comercial / tablero AC'],['en_spd','Supresor de transientes (SPD) sin alarma','Energía comercial / tablero AC'],['en_rect','Rectificador / cuadro de fuerza sin alarmas','Rectificador / cuadro de fuerza'],['en_dc','Cableado DC ordenado y sin recalentamiento','Rectificador / cuadro de fuerza'],['en_bat','Bancada, ventilación y bornes de baterías en buen estado','Baterías'],['en_gen','Motogenerador y tanque sin fugas, área limpia','Motogenerador'],['en_ats','Transferencia automática (ATS) operativa','Motogenerador'],['en_ext','Extintor vigente y accesible','Seguridad industrial (HSE)']]],
+['Climatización',[['cl_op','Equipos de climatización operativos','Climatización'],['cl_cond','Drenaje de condensado libre y sin fugas','Climatización'],['cl_fil','Filtros y serpentines limpios','Climatización'],['cl_sel','Sala sellada (puertas, ventanas y pasamuros)','Climatización'],['cl_alt','Alternancia o respaldo entre equipos funcionando','Climatización']]],
+['Puesta a tierra (SPAT)',[['sp_barra','Barra equipotencial conectada y sin corrosión','SPAT / pararrayos'],['sp_cable','Cables de tierra completos (sin hurto de cobre)','SPAT / pararrayos'],['sp_union','Uniones y soldaduras exotérmicas en buen estado','SPAT / pararrayos'],['sp_para','Pararrayos y bajante conectados','SPAT / pararrayos'],['sp_torre','Tierra de torre, cerca y portón unidas al anillo','SPAT / pararrayos']]],
+['Transmisión y RF (observación)',[['tx_mw','Antenas MW fijas y sin daños aparentes','Transmisión'],['tx_fo','Fibra, IF y ODU en buen estado','Transmisión'],['rf_ant','Antenas RF sin daños ni desalineación aparente','Antenas / RF'],['rf_obs','Sin nuevas obstrucciones frente a los sectores','Antenas / RF'],['rf_jump','Jumpers y conectores sellados','Antenas / RF']]],
+['Cierre de la visita',[['fin_alarm','Alarmas verificadas con NOC al salir','Alarmas / servicio'],['fin_ord','Orden y limpieza al terminar','Aseo y maleza'],['fin_cierre','Sitio cerrado y asegurado','Cerca perimetral / cerraduras']]]];
+const CHECK_ITEMS=CHECK.flatMap(g=>g[1].map(i=>[...i,g[0]]));
+const SITE_SLOTS=[['s_general','Vista general del sitio',true],['s_torre','Torre / estructura',false],['s_acceso','Acceso y cerca',false],['s_sala','Sala de equipos',true],['s_tablero','Tablero AC / acometida',false],['s_rect','Rectificador / cuadro de fuerza',false],['s_clima','Climatización',false],['s_techo','Techo / impermeabilización',false],['s_spat','Barra de tierra / SPAT',false],['s_tanque','Tanque y área del generador',false]];
+const BANK_SLOTS=[['foto','Banco de baterías'],['placa','Placa o fecha de fabricación']];
+const GEN_SLOTS=[['foto','Motogenerador'],['horo','Horómetro y panel']];
+const UNIT_SLOTS=[['foto','Equipo de climatización']];
+const PT_SLOTS=[['med','Medición del telurómetro']];
+const BANK_TECH=['VRLA (plomo-ácido)','Plomo-ácido abierto','Litio','Otra'],BANK_VIS=['Normal','Hinchadas','Fuga o sulfatación','Bornes corroídos','Faltantes'],UNIT_TYPE=['Split','Split de piso','De precisión','Ventilación forzada','Free cooling','Otra'],UNIT_STATE=['Operativa','Con falla','Apagada'],SPAT_M=['Telurómetro','Pinza de tierra','Solo visual'];
+
+/* ---------- Almacenamiento ---------- */
+const DB={db:null,mem:{audits:new Map,photos:new Map,sites:new Map,meta:new Map},
+ open(){return new Promise(res=>{try{const q=indexedDB.open('auditoriaOM',1);
+  q.onupgradeneeded=()=>{const d=q.result;d.createObjectStore('audits',{keyPath:'id'});d.createObjectStore('photos',{keyPath:'id'}).createIndex('audit','auditId');d.createObjectStore('sites',{keyPath:'code'});d.createObjectStore('meta',{keyPath:'id'})};
+  q.onsuccess=()=>{this.db=q.result;res(true)};q.onerror=()=>res(false);setTimeout(()=>res(!!this.db),3000)}catch(e){res(false)}})},
+ run(store,mode,fn){return new Promise((res,rej)=>{const t=this.db.transaction(store,mode);const q=fn(t.objectStore(store));t.oncomplete=()=>res(q?.result);t.onerror=t.onabort=()=>rej(t.error)})},
+ async all(s){return this.db?this.run(s,'readonly',o=>o.getAll()):[...this.mem[s].values()]},
+ async get(s,k){return this.db?this.run(s,'readonly',o=>o.get(k)):this.mem[s].get(k)},
+ async put(s,v){if(!this.db){this.mem[s].set(v.id??v.code,v);return}try{await this.run(s,'readwrite',o=>{o.put(v)})}catch(e){toast('⚠️ No se pudo guardar. Revise el espacio libre del teléfono.');throw e}},
+ async del(s,k){if(!this.db){this.mem[s].delete(k);return}await this.run(s,'readwrite',o=>{o.delete(k)})},
+ async photos(aid){return this.db?this.run('photos','readonly',o=>o.index('audit').getAll(aid)):[...this.mem.photos.values()].filter(p=>p.auditId===aid)}
+};
+const DEFAULTS={id:'settings',auditor:'',company:'',dec:',',stamp:true,
+ lim:{dcMin:52.8,dcMax:55.5,acNom:120,acTol:10,autMin:120,tempBat:35,batAge:5,fuelMin:25,genBat:12,maint:120,tempSala:28,spat:5},
+ sla:{'Crítica':4,'Alta':24,'Media':72,'Baja':360},contacts:{},lastBackup:null};
+const S={settings:structuredClone(DEFAULTS),audits:[],sites:[],photos:[],urls:new Map,filter:{area:'',sev:'',st:'open',q:''},q:'',near:null};
+const saveSettings=()=>DB.put('meta',S.settings);
+let saveTimer=null,dirty=new Set;
+function touch(a){a.updatedAt=now();dirty.add(a);clearTimeout(saveTimer);saveTimer=setTimeout(flush,250)}
+async function flush(){clearTimeout(saveTimer);const list=[...dirty];dirty.clear();for(const a of list)await DB.put('audits',a)}
+
+/* ---------- Modelo ---------- */
+const newBank=n=>({id:uid(),name:'Banco '+n,tech:BANK_TECH[0],units:'',bad:'',volt:'',year:'',aut:'',temp:'',visual:'',notes:''});
+const newUnit=n=>({id:uid(),name:'AA '+n,type:UNIT_TYPE[0],state:'',notes:''});
+const newPoint=name=>({id:uid(),name,ohm:'',method:SPAT_M[0]});
+const openFindingsOf=code=>code?S.audits.flatMap(a=>a.site.code===code?a.findings.filter(f=>!DONE.includes(f.status)).map(f=>({a,f})):[]):[];
+function carryFor(a,existing=[]){return openFindingsOf(a.site.code).filter(({a:o,f})=>o.id!==a.id&&!existing.some(c=>c.fid===f.id)).map(({a:o,f})=>({fid:f.id,aid:o.id,code:fcode(o,f),title:f.title,severity:f.severity,area:f.area,category:f.category,since:f.createdAt,result:'',prev:'',note:'',at:null}))}
+function newAudit(site){
+ const a={id:uid(),createdAt:now(),updatedAt:now(),status:'en_curso',closedAt:null,
+  site:{code:'',name:'',region:'',state:'',type:'Torre autosoportada',lat:'',lon:'',height:'',address:'',flm:'',access:''},
+  visit:{date:today(),start:new Date().toTimeString().slice(0,5),end:'',auditors:S.settings.auditor,crew:'',reason:VISIT_REASONS[0],ticket:'',weather:'',gps:null},
+  safety:{},check:{},carry:[],
+  energy:{ac:{state:'',runOn:'',l1:'',l2:'',l3:''},rect:{model:'',dcv:'',load:'',mods:'',modsOk:'',alarm:''},banks:[newBank(1)],gen:{has:'',brand:'',kva:'',hours:'',fuel:'',oil:'',coolant:'',leaks:'',batt:'',start:'',ats:'',lastMaint:''}},
+  clima:{temp:'',units:[newUnit(1)]},spat:{points:['Torre','Sala de equipos','Pararrayos'].map(newPoint)},
+  findings:[],seq:0,conclusion:'',receivedBy:'',signature:'',closeNote:''};
+ if(site){Object.assign(a.site,site.info);a.carry=carryFor(a)}
+ return a}
+
+/* ---------- Evaluación de mediciones ---------- */
+const lim=()=>S.settings.lim;
+function evalMeas(a){const L=lim(),out=[],E=a.energy,ac=E.ac,off=ac.state==='Ausente'||ac.runOn==='Baterías';
+ const add=(key,kind,group,place,label,val,ok,sev,cat,limit='')=>{if(ok!==null&&ok!==undefined)out.push({key,kind,group,place,label,val:String(val),ok,sev,cat,limit})};
+ const rng=(v,lo,hi)=>{const n=num(v);return n===null?null:n>=lo&&n<=hi};
+ const le=(v,m)=>{const n=num(v);return n===null?null:n<=m},ge=(v,m)=>{const n=num(v);return n===null?null:n>=m};
+ const lo=L.acNom*(1-L.acTol/100),hi=L.acNom*(1+L.acTol/100),aq='Energía comercial / tablero AC',G1='Energía comercial';
+ if(ac.state)add('m:ac:state','m:ac:state',G1,'Acometida','Energía comercial',ac.state,ac.state==='Presente',ac.state==='Ausente'?'Alta':'Media',aq,'Presente');
+ if(ac.runOn)add('m:ac:runOn','m:ac:runOn',G1,'Sitio','Fuente que alimenta el sitio',ac.runOn,ac.runOn==='Comercial',ac.runOn==='Baterías'?'Crítica':'Media',aq,'Comercial');
+ for(const k of['l1','l2','l3'])add('m:ac:'+k,'m:ac:v',G1,'Fase '+k.toUpperCase(),`Tensión ${k.toUpperCase()}-N`,ac[k]+' V',rng(ac[k],lo,hi),'Media',aq,`${r1(lo)}–${r1(hi)} V`);
+ const R=E.rect,rq='Rectificador / cuadro de fuerza',G2='Rectificador';
+ add('m:rect:dcv','m:rect:dcv',G2,'Rectificador','Tensión DC de flotación',R.dcv+' V',rng(R.dcv,L.dcMin,L.dcMax),'Alta',rq,`${L.dcMin}–${L.dcMax} V`);
+ if(num(R.mods)!==null&&num(R.modsOk)!==null)add('m:rect:mods','m:rect:mods',G2,'Rectificador','Módulos operativos',`${R.modsOk} de ${R.mods}`,num(R.modsOk)>=num(R.mods),'Media',rq,'Todos');
+ if(R.alarm)add('m:rect:alarm','m:rect:alarm',G2,'Rectificador','Alarmas activas',R.alarm,R.alarm==='No','Media',rq,'Sin alarmas');
+ const bq='Baterías',G3='Baterías';
+ for(const b of E.banks){const p=b.name;
+  add(`m:bank:${b.id}:volt`,'m:bank:volt',G3,p,'Tensión del banco',b.volt+' V',rng(b.volt,L.dcMin,L.dcMax),'Alta',bq,`${L.dcMin}–${L.dcMax} V`);
+  if(num(b.bad)!==null)add(`m:bank:${b.id}:bad`,'m:bank:bad',G3,p,'Unidades dañadas',b.bad,num(b.bad)===0,'Alta',bq,'0');
+  add(`m:bank:${b.id}:aut`,'m:bank:aut',G3,p,'Autonomía estimada',b.aut+' min',ge(b.aut,L.autMin),'Alta',bq,`≥ ${L.autMin} min`);
+  add(`m:bank:${b.id}:temp`,'m:bank:temp',G3,p,'Temperatura',b.temp+' °C',le(b.temp,L.tempBat),'Media',bq,`≤ ${L.tempBat} °C`);
+  const y=num(b.year);if(y!==null&&y>1990)add(`m:bank:${b.id}:age`,'m:bank:age',G3,p,'Antigüedad',`${new Date().getFullYear()-y} años (${y})`,new Date().getFullYear()-y<=L.batAge,'Media',bq,`≤ ${L.batAge} años`);
+  if(b.visual)add(`m:bank:${b.id}:vis`,'m:bank:vis',G3,p,'Estado visual',b.visual,b.visual==='Normal','Alta',bq,'Normal')}
+ const g=E.gen,gq='Motogenerador',G4='Generador';
+ if(g.has==='Sí'){const gs=off?'Crítica':'Alta',p='Generador';
+  add('m:gen:fuel','m:gen:fuel',G4,p,'Nivel de combustible',g.fuel+' %',ge(g.fuel,L.fuelMin),'Alta',gq,`≥ ${L.fuelMin} %`);
+  if(g.start)add('m:gen:start','m:gen:start',G4,p,'Prueba de arranque',g.start,g.start==='OK',gs,gq,'OK');
+  if(g.ats)add('m:gen:ats','m:gen:ats',G4,p,'Transferencia (ATS)',g.ats,g.ats==='OK','Alta',gq,'OK');
+  if(g.oil)add('m:gen:oil','m:gen:oil',G4,p,'Nivel de aceite',g.oil,g.oil==='OK','Media',gq,'OK');
+  if(g.coolant)add('m:gen:cool','m:gen:cool',G4,p,'Refrigerante',g.coolant,g.coolant==='OK','Media',gq,'OK');
+  if(g.leaks)add('m:gen:leak','m:gen:leak',G4,p,'Fugas',g.leaks,g.leaks==='No','Media',gq,'Sin fugas');
+  add('m:gen:batt','m:gen:batt',G4,p,'Batería de arranque',g.batt+' V',ge(g.batt,L.genBat),'Media',gq,`≥ ${L.genBat} V`);
+  if(g.lastMaint){const d=Math.floor((Date.now()-new Date(g.lastMaint+'T12:00:00'))/864e5);if(Number.isFinite(d))add('m:gen:maint','m:gen:maint',G4,p,'Último mantenimiento',`hace ${d} días`,d<=L.maint,'Media',gq,`≤ ${L.maint} días`)}}
+ const C=a.clima,cq='Climatización',G5='Climatización';
+ add('m:cl:temp','m:cl:temp',G5,'Sala','Temperatura de la sala',C.temp+' °C',le(C.temp,L.tempSala),'Media',cq,`≤ ${L.tempSala} °C`);
+ const allDown=C.units.length>0&&C.units.every(u=>u.state&&u.state!=='Operativa');
+ for(const u of C.units)add(`m:cl:${u.id}`,'m:cl:unit',G5,u.name,'Estado del equipo',u.state,u.state?u.state==='Operativa':null,allDown?'Alta':'Media',cq,'Operativa');
+ for(const pt of a.spat.points)add(`m:sp:${pt.id}`,'m:sp:ohm','SPAT',pt.name,'Resistencia de puesta a tierra',pt.ohm+' Ω',le(pt.ohm,L.spat),'Alta','SPAT / pararrayos',`≤ ${L.spat} Ω`);
+ return out}
+const flagsOf=a=>evalMeas(a).filter(m=>!m.ok);
+function health(a){let ok=0,bad=0;for(const[k]of CHECK_ITEMS){const s=a.check[k]?.s;if(s==='ok')ok++;else if(s==='nok')bad++}for(const m of evalMeas(a))m.ok?ok++:bad++;return{ok,bad,pct:ok+bad?Math.round(100*ok/(ok+bad)):null}}
+const hcls=p=>p===null||p===undefined?'':p>=90?'ok':p>=75?'warn':'bad';
+
+/* ---------- Hallazgos ---------- */
+function addFinding(a,data){a.seq=(a.seq||0)+1;const cat=data.category||'Otro';
+ const f={id:uid(),num:a.seq,title:'',category:cat,severity:'Media',area:CATS[cat]||'O&M (propio)',place:'',itemKey:'',kind:cat,desc:'',action:'',status:'Abierto',createdAt:now(),escalatedAt:null,due:null,ticket:'',extra:{items:'',report:'',impact:''},history:[{at:now(),text:'Hallazgo registrado'}],...data};
+ a.findings.push(f);touch(a);return f}
+const fcode=(a,f)=>`H-${slug(a.site.code)}-${a.createdAt.slice(2,10).replace(/-/g,'')}-${pad(f.num)}`;
+const overdue=f=>f.due&&!DONE.includes(f.status)&&new Date(f.due)<new Date();
+const allFindings=()=>S.audits.flatMap(a=>a.findings.map(f=>({a,f})));
+const recur=(a,f)=>S.audits.filter(b=>b.id!==a.id&&b.site.code&&b.site.code===a.site.code&&b.findings.some(g=>g.category===f.category&&g.kind===f.kind)).length;
+function findingText(a,f){const g=a.visit.gps,lat=g?g.lat.toFixed(6):a.site.lat,lon=g?g.lon.toFixed(6):a.site.lon,r=recur(a,f);
+ return[`*ESCALAMIENTO ${f.severity.toUpperCase()} — ${f.area}*`,`Código: ${fcode(a,f)}`,`Sitio: ${a.site.code} ${a.site.name}`.trim(),`Región: ${[a.site.region,a.site.state].filter(Boolean).join(' / ')||'—'}`,a.site.flm&&`FLM: ${a.site.flm}`,`Lugar / equipo: ${f.place||'Sitio'}`,`Categoría: ${f.category}`,`Hallazgo: ${f.title||'(sin título)'}`,f.desc&&`Detalle: ${f.desc}`,f.extra.items&&`Elementos afectados: ${f.extra.items}`,f.extra.impact&&`Impacto en servicio: ${f.extra.impact}`,f.extra.report&&`Denuncia / acta: ${f.extra.report}`,f.action&&`Acción requerida: ${f.action}`,r&&`Reincidente: ${r} vez/veces anterior(es) en este sitio`,`Detectado: ${dt(f.createdAt)}`,`Plazo sugerido: ${slaH(f.severity)} h`,f.ticket&&`OT / ticket: ${f.ticket}`,lat&&lon&&`Mapa: https://maps.google.com/?q=${encodeURIComponent(lat+','+lon)}`,`Auditor: ${a.visit.auditors||'—'}`].filter(Boolean).join('\n')}
+function haversine(a,b){const R=6371000,t=Math.PI/180,dl=(b.lat-a.lat)*t,dn=(b.lon-a.lon)*t;const x=Math.sin(dl/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+const dist=m=>m>=1000?fmt(m/1000)+' km':Math.round(m)+' m';
+
+/* ---------- Control de calidad ---------- */
+function validate(a){const err=[],warn=[],ph=a.id;
+ if(!a.site.code.trim())err.push('Falta el código del sitio');
+ if(!a.visit.auditors.trim())err.push('Falta el nombre del auditor');
+ if(!a.visit.gps)warn.push('No se capturó la posición GPS en sitio');
+ else{const la=num(a.site.lat),lo=num(a.site.lon);if(la!==null&&lo!==null){const d=haversine({lat:la,lon:lo},a.visit.gps);if(d>200)warn.push(`El GPS está a ${dist(d)} de las coordenadas del plan`)}}
+ const sm=SAFETY.filter(([k])=>!a.safety[k]).length,sn=SAFETY.filter(([k])=>a.safety[k]==='nok').length;
+ if(sm)err.push(`Seguridad: ${sm} punto(s) sin responder`);if(sn)warn.push(`Seguridad: ${sn} punto(s) No OK`);
+ const cu=a.carry.filter(c=>!c.result).length;if(cu)err.push(`Pendientes anteriores: ${cu} sin verificar`);
+ for(const m of evalMeas(a))if(!m.ok&&!a.findings.some(f=>f.itemKey===m.key))err.push(`Fuera de límite sin hallazgo: ${m.place} · ${m.label} (${m.val})`);
+ for(const[k,l]of CHECK_ITEMS)if(a.check[k]?.s==='nok'&&!a.findings.some(f=>f.itemKey===k))err.push(`Checklist "${l}" está No OK y no tiene hallazgo`);
+ const cm=CHECK_ITEMS.filter(([k])=>!a.check[k]?.s).length;if(cm)warn.push(`Checklist: ${cm} punto(s) sin responder`);
+ for(const f of a.findings){const n=pad(f.num);if(!f.title.trim())err.push(`Hallazgo ${n} sin título`);if(['Crítica','Alta'].includes(f.severity)&&f.status==='Abierto')warn.push(`Hallazgo ${n} (${f.severity}) aún no se ha escalado`);if(!S.photos.some(p=>p.auditId===ph&&p.tag==='f:'+f.id))warn.push(`Hallazgo ${n} sin foto de evidencia`)}
+ for(const c of a.carry)if(c.result==='Resuelto'&&!S.photos.some(p=>p.auditId===ph&&p.tag==='v:'+c.fid))warn.push(`Pendiente ${c.code} marcado Resuelto sin foto de evidencia`);
+ for(const[k,l,req]of SITE_SLOTS)if(req&&!S.photos.some(p=>p.auditId===ph&&p.tag===k))warn.push(`Falta foto "${l}"`);
+ if(!a.signature)warn.push('Falta la firma del auditor');
+ return{err,warn}}
+
+/* ---------- Archivos, CSV, ZIP, fotos (parte genérica) ---------- */
+function download(name,blob){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+async function shareOrDownload(name,blob,text){const file=new File([blob],name,{type:blob.type});
+ if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:name,text});return}catch(e){if(e.name==='AbortError')return}}
+ download(name,blob);toast('Archivo guardado en Descargas')}
+function csvCell(v){if(typeof v==='number')v=String(v).replace('.',S.settings.dec);v=String(v??'');if(/^[=+\-@\t\r]/.test(v)&&num(v)===null)v="'"+v;return/[";\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+const toCSV=rows=>'﻿'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n');
+const csvBlob=rows=>new Blob([toCSV(rows)],{type:'text/csv'});
+const nv=v=>num(v)===null?String(v??''):r1(num(v));
+function parseCSV(text){text=text.replace(/^﻿/,'');const first=text.split(/\r?\n/)[0],d=[';','\t',','].map(c=>[c,first.split(c).length]).sort((a,b)=>b[1]-a[1])[0][0];
+ const rows=[];let r=[],c='',q=false;for(let i=0;i<text.length;i++){const ch=text[i];if(q){if(ch==='"'){if(text[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"'&&c==='')q=true;else if(ch===d){r.push(c);c=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[i+1]==='\n')i++;r.push(c);rows.push(r);r=[];c=''}else c+=ch}
+ if(c!==''||r.length){r.push(c);rows.push(r)}return rows.filter(x=>x.some(v=>v.trim()))}
+const CRC=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
+const crc32=u=>{let c=0xffffffff;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return(c^0xffffffff)>>>0};
+async function zip(files){const enc=new TextEncoder,parts=[],central=[];let off=0;const d=new Date,time=d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1,date=(d.getFullYear()-1980)<<9|(d.getMonth()+1)<<5|d.getDate();
+ for(const f of files){const data=new Uint8Array(await new Blob([f.data]).arrayBuffer()),name=enc.encode(f.name),crc=crc32(data);
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x800,true);h.setUint16(10,time,true);h.setUint16(12,date,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,name.length,true);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x800,true);c.setUint16(12,time,true);c.setUint16(14,date,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,name.length,true);c.setUint32(42,off,true);
+  parts.push(h,name,data);central.push(c,name);off+=30+name.length+data.length}
+ const size=central.reduce((s,x)=>s+x.byteLength,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,size,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...central,e],{type:'application/zip'})}
+async function unzip(blob){const buf=await blob.arrayBuffer(),v=new DataView(buf),dec=new TextDecoder;let e=buf.byteLength-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('No es un archivo ZIP válido');
+ const out=new Map;let p=v.getUint32(e+16,true);for(let i=0;i<v.getUint16(e+10,true);i++){const m=v.getUint16(p+10,true),cs=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),lo=v.getUint32(p+42,true);const name=dec.decode(new Uint8Array(buf,p+46,nl));const start=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true);let data=new Blob([new Uint8Array(buf,start,cs)]);
+  if(m===8)data=await new Response(data.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();else if(m!==0)throw new Error('Compresión ZIP no soportada');
+  out.set(name,data);p+=46+nl+xl+cl}return out}
+
+function loadImage(blob){return new Promise((res,rej)=>{const u=URL.createObjectURL(blob),i=new Image;i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Imagen no válida'))};i.src=u})}
+async function addPhoto(a,tag,file){const img=await loadImage(file),k=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));
+ const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k));const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);
+ const p={id:uid(),auditId:a.id,tag,caption:'',takenAt:new Date(file.lastModified||Date.now()).toISOString(),gps:a.visit.gps};
+ if(S.settings.stamp){const fs=Math.max(11,Math.round(c.width/48)),lines=[`${a.site.code||'SIN CÓDIGO'} · ${photoLabel(a,p)}`,`${dt(p.takenAt)}${p.gps?` · GPS visita ${p.gps.lat.toFixed(5)}, ${p.gps.lon.toFixed(5)}`:''}`];
+  x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,c.height-fs*3.1,c.width,fs*3.1);x.fillStyle='#fff';x.font=`600 ${fs}px sans-serif`;lines.forEach((l,i)=>x.fillText(l,fs*.6,c.height-fs*1.8+i*fs*1.3,c.width-fs))}
+ p.blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));await DB.put('photos',p);S.photos.push(p);touch(a)}
+const url=p=>{let u=S.urls.get(p.id);if(!u)S.urls.set(p.id,u=URL.createObjectURL(p.blob));return u};
+const dataURL=b=>new Promise(r=>{const f=new FileReader;f.onload=()=>r(f.result);f.readAsDataURL(b)});
+
+/* ---------- Informe ---------- */
+async function photosFor(list){const out=[];for(const a of list)out.push(...(await DB.photos(a.id)).sort((x,y)=>x.takenAt.localeCompare(y.takenAt)));return out}
+const okId=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(v);
+/* Los paquetes vienen de otros teléfonos: se validan identificadores y valores de catálogo. */
+const reportHTML=async a=>`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';img-src data:"><title>Auditoría O&M ${esc(a.site.code)} ${esc(a.visit.date)}</title><style>*{box-sizing:border-box;margin:0;padding:0}body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}${REPORT_CSS}</style></head><body>${await reportBody(a)}</body></html>`;
+
+/* ---------- Específico de O&M: CSV, paquetes, informe ---------- */
+const slotLabel=(list,k)=>list.find(s=>s[0]===k)?.[1]||k;
+function entityOf(a,id){if(id==='gen')return{n:'Generador',s:GEN_SLOTS};let x=a.energy.banks.find(b=>b.id===id);if(x)return{n:x.name,s:BANK_SLOTS};x=a.clima.units.find(b=>b.id===id);if(x)return{n:x.name,s:UNIT_SLOTS};x=a.spat.points.find(b=>b.id===id);if(x)return{n:'SPAT '+x.name,s:PT_SLOTS};return{n:'Equipo eliminado',s:[]}}
+function photoLabel(a,p){if(p.tag.startsWith('f:')){const f=a.findings.find(x=>x.id===p.tag.slice(2));return f?`Hallazgo ${pad(f.num)} - ${f.title||f.category}`:'Hallazgo'}
+ if(p.tag.startsWith('v:')){const c=a.carry.find(x=>x.fid===p.tag.slice(2));return c?`Verificación ${c.code}`:'Verificación'}
+ const[id,k]=p.tag.split(':');if(k){const e=entityOf(a,id);return`${e.n} - ${slotLabel(e.s,k)}`}return slotLabel(SITE_SLOTS,p.tag)}
+const photoName=(a,p,i)=>`fotos/${slug(a.site.code)}/${pad(i+1)}_${slug(photoLabel(a,p))}_${p.id}.jpg`;
+const head=a=>[a.site.code,a.site.name,a.site.region,a.visit.date,a.visit.auditors];
+function measRows(list){const rows=[['sitio','nombre','region','fecha','auditor','grupo','elemento','parametro','valor','limite','resultado','severidad_sugerida']];
+ for(const a of list)for(const m of evalMeas(a))rows.push([...head(a),m.group,m.place,m.label,m.val,m.limit,m.ok?'CONFORME':'NO CONFORME',m.ok?'':m.sev]);return rows}
+function checkRows(list){const rows=[['sitio','nombre','region','fecha','auditor','grupo','punto','resultado','nota']],R={ok:'OK',nok:'NO OK',na:'N/A'};
+ for(const a of list){for(const[k,l]of SAFETY)rows.push([...head(a),'Seguridad personal',l,R[a.safety[k]]||'',''])
+  for(const[k,l,,g]of CHECK_ITEMS){const c=a.check[k]||{};rows.push([...head(a),g,l,R[c.s]||'SIN RESPONDER',c.note||''])}}return rows}
+function findingRows(pairs){return[['codigo','sitio','nombre','region','flm','lugar','severidad','area','categoria','titulo','detalle','accion_requerida','estado','ticket_ot','creado','escalado','vence','vencido','reincidencias','elementos_afectados','denuncia','impacto_servicio','auditor','historial'],
+ ...pairs.map(({a,f})=>[fcode(a,f),a.site.code,a.site.name,a.site.region,a.site.flm,f.place,f.severity,f.area,f.category,f.title,f.desc,f.action,f.status,f.ticket,dt(f.createdAt),f.escalatedAt?dt(f.escalatedAt):'',f.due?dt(f.due):'',overdue(f)?'SI':'NO',recur(a,f),f.extra.items,f.extra.report,f.extra.impact,a.visit.auditors,f.history.map(h=>`${dt(h.at)} ${h.text}`).join(' | ')])]}
+
+const SITE_COLS=['sitio','nombre','region','estado','latitud','longitud','tipo','altura_torre','direccion','flm','acceso'];
+function sitesFromCSV(text){const rows=parseCSV(text);if(rows.length<2)throw new Error('El archivo no tiene filas de datos');
+ const head=rows[0].map(h=>h.normalize('NFD').replace(/[̀-ͯ]/g,'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'_'));
+ if(!head.includes('sitio'))throw new Error('Falta la columna «sitio»');
+ const out=new Map;for(const row of rows.slice(1)){const o={};head.forEach((h,i)=>o[h]=(row[i]??'').trim());if(!o.sitio)continue;
+  out.set(o.sitio,{code:o.sitio,info:{code:o.sitio,name:o.nombre||'',region:o.region||'',state:o.estado||'',lat:o.latitud||'',lon:o.longitud||'',type:o.tipo||'Torre autosoportada',height:o.altura_torre||'',address:o.direccion||'',flm:o.flm||'',access:o.acceso||''}})}
+ if(!out.size)throw new Error('No se encontró ningún sitio');return[...out.values()]}
+const demoSite=()=>sitesFromCSV(SITE_COLS.join(';')+'\nDEMO001;Sitio de ejemplo;Capital;Distrito Capital;10,500000;-66,900000;Torre autosoportada;36;Av. Principal, zona industrial;FLM Contratista Demo;Llave con el vigilante')[0];
+
+async function reportBody(a){const ph=S.photos.filter(p=>p.auditId===a.id),src=new Map;for(const p of ph)src.set(p.id,await dataURL(p.blob));
+ const T=(headr,rows)=>`<table><thead><tr>${headr.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
+ const td=(v,c='')=>`<td class="${c}">${esc(v===''||v===null||v===undefined?'—':v)}</td>`;
+ const pics=list=>list.length?`<div class="pics">${list.map(p=>`<figure><img src="${src.get(p.id)}" alt=""><figcaption>${esc(photoLabel(a,p))}${p.caption?' — '+esc(p.caption):''}<br>${esc(dt(p.takenAt))}</figcaption></figure>`).join('')}</div>`:'';
+ const h=health(a),meas=evalMeas(a),v=validate(a),E=a.energy,g=a.visit.gps;
+ const mtab=gr=>{const l=meas.filter(m=>m.group===gr);return l.length?T(['Elemento','Parámetro','Valor','Límite','Resultado'],l.map(m=>`<tr>${td(m.place)}${td(m.label)}${td(m.val,m.ok?'':'bad')}${td(m.limit)}${td(m.ok?'Conforme':'NO CONFORME',m.ok?'':'bad')}</tr>`)):''};
+ const eq=[`<h3>Energía y rectificador</h3>${T(['Fuente','Estado','Tensión L1/L2/L3 (V)','Modelo rectif.','DC (V)','Carga (A)','Módulos op./inst.','Alarmas'],[`<tr>${td(E.ac.runOn)}${td(E.ac.state)}${td([E.ac.l1,E.ac.l2,E.ac.l3].join(' / '))}${td(E.rect.model)}${td(E.rect.dcv)}${td(E.rect.load)}${td(`${E.rect.modsOk} / ${E.rect.mods}`)}${td(E.rect.alarm)}</tr>`])}${mtab('Energía comercial')}${mtab('Rectificador')}`,
+  `<h3>Baterías</h3>${T(['Banco','Tecnología','Unidades','Dañadas','Año','Tensión (V)','Autonomía (min)','Temp. (°C)','Estado visual'],E.banks.map(b=>`<tr>${td(b.name)}${td(b.tech)}${td(b.units)}${td(b.bad)}${td(b.year)}${td(b.volt)}${td(b.aut)}${td(b.temp)}${td(b.visual)}</tr>`))}${mtab('Baterías')}`,
+  `<h3>Motogenerador</h3>${E.gen.has==='Sí'?T(['Marca','kVA','Horómetro (h)','Combustible (%)','Arranque','ATS','Último mant.'],[`<tr>${td(E.gen.brand)}${td(E.gen.kva)}${td(E.gen.hours)}${td(E.gen.fuel)}${td(E.gen.start)}${td(E.gen.ats)}${td(E.gen.lastMaint)}</tr>`])+mtab('Generador'):`<p>${E.gen.has==='No'?'El sitio no tiene generador.':'No evaluado.'}</p>`}`,
+  `<h3>Climatización</h3><p>Temperatura de la sala: <b>${esc(a.clima.temp||'—')} °C</b></p>${T(['Equipo','Tipo','Estado','Observaciones'],a.clima.units.map(u=>`<tr>${td(u.name)}${td(u.type)}${td(u.state,u.state==='Operativa'?'':'bad')}${td(u.notes)}</tr>`))}`,
+  `<h3>Puesta a tierra (SPAT)</h3>${T(['Punto','Método','Resistencia (Ω)','Límite','Resultado'],a.spat.points.map(p=>{const m=meas.find(x=>x.key==='m:sp:'+p.id);return`<tr>${td(p.name)}${td(p.method)}${td(p.ohm)}${td(m?.limit)}${td(m?(m.ok?'Conforme':'NO CONFORME'):'',m&&!m.ok?'bad':'')}</tr>`}))}`].join('');
+ const chk=T(['Punto','Resultado','Nota'],[['Seguridad personal',SAFETY.map(([k,l])=>[l,a.safety[k],''])],...CHECK.map(([gr,it])=>[gr,it.map(([k,l])=>[l,a.check[k]?.s,a.check[k]?.note])])].flatMap(([gr,it])=>[`<tr><th colspan="3">${esc(gr)}</th></tr>`,...it.map(([l,s,n])=>`<tr>${td(l)}${td({ok:'OK',nok:'NO OK',na:'N/A'}[s],s==='nok'?'bad':'')}${td(n)}</tr>`)]));
+ const cr=a.carry.length?T(['Código','Hallazgo previo','Severidad','Resultado de la verificación','Nota'],a.carry.map(c=>`<tr>${td(c.code)}${td(c.title)}${td(c.severity)}${td(c.result,c.result==='Persiste'?'bad':'')}${td(c.note)}</tr>`))+pics(ph.filter(p=>p.tag.startsWith('v:'))):'<p>No había hallazgos abiertos de visitas anteriores.</p>';
+ const crit=a.findings.filter(f=>f.severity==='Crítica').length;
+ return`<div class="rep"><h1>Informe de auditoría O&amp;M en campo</h1><p class="sub">${esc(S.settings.company)} ${S.settings.company?'·':''} ${esc(a.site.code)} ${esc(a.site.name)} · ${a.status==='cerrada'?'Cerrada '+esc(dt(a.closedAt)):'BORRADOR — auditoría en curso'}</p>
+ ${T(['Dato','Valor'],[['Región / Estado',[a.site.region,a.site.state].filter(Boolean).join(' / ')],['Tipo / altura de estructura',`${a.site.type} ${a.site.height?'· '+a.site.height+' m':''}`],['FLM responsable',a.site.flm],['Dirección',a.site.address],['Coordenadas plan',[a.site.lat,a.site.lon].filter(Boolean).join('  /  ')],['GPS en sitio',g?`${g.lat.toFixed(6)}, ${g.lon.toFixed(6)} (±${Math.round(g.acc)} m)`:''],['Fecha y horario',`${a.visit.date.split('-').reverse().join('/')} ${a.visit.start} – ${a.visit.end}`],['Auditor(es)',a.visit.auditors],['Acompañantes / cuadrilla FLM',a.visit.crew],['Motivo',a.visit.reason],['OT / ticket',a.visit.ticket],['Clima',a.visit.weather]].map(([k,x])=>`<tr>${td(k)}${td(x)}</tr>`))}
+ <h2>Resumen</h2><p>Conformidad del sitio: <b>${h.pct===null?'—':h.pct+' %'}</b> (${h.ok} conformes · ${h.bad} no conformes) · <b>${a.findings.length}</b> hallazgo(s), <b>${crit}</b> crítico(s) · <b>${meas.filter(m=>!m.ok).length}</b> medición(es) fuera de límite${a.carry.length?` · pendientes previos: ${a.carry.filter(c=>c.result==='Resuelto').length} resueltos, ${a.carry.filter(c=>c.result==='Persiste').length} persisten`:''}</p>
+ ${a.conclusion?`<p><b>Conclusiones:</b> ${esc(a.conclusion)}</p>`:''}
+ <h2>Verificación de pendientes anteriores</h2>${cr}
+ <h2>Mediciones y equipos</h2>${eq}
+ <h2>Hallazgos</h2>${a.findings.length?a.findings.map(f=>`<div class="find"><h3>${esc(fcode(a,f))} · ${esc(f.severity)} · ${esc(f.title)}</h3><p>${esc(f.place||'Sitio')} · ${esc(f.category)} · Área: <b>${esc(f.area)}</b> · Estado: <b>${esc(f.status)}</b>${f.ticket?' · OT '+esc(f.ticket):''}${f.escalatedAt?' · Escalado '+esc(dt(f.escalatedAt)):''}${recur(a,f)?' · <b>Reincidente</b>':''}</p>${f.desc?`<p>${esc(f.desc)}</p>`:''}${f.extra.items?`<p><b>Elementos afectados:</b> ${esc(f.extra.items)}</p>`:''}${f.extra.report?`<p><b>Denuncia / acta:</b> ${esc(f.extra.report)} · <b>Impacto en servicio:</b> ${esc(f.extra.impact||'—')}</p>`:''}${f.action?`<p><b>Acción requerida:</b> ${esc(f.action)}</p>`:''}${pics(ph.filter(p=>p.tag==='f:'+f.id))}</div>`).join(''):'<p>Sin hallazgos registrados.</p>'}
+ <h2>Seguridad y checklist</h2>${chk}
+ <h2>Registro fotográfico</h2>${pics(ph.filter(p=>!p.tag.startsWith('f:')&&!p.tag.startsWith('v:')))||'<p>Sin fotos.</p>'}
+ ${v.err.length+v.warn.length?`<h2>Observaciones del control de calidad</h2><ul>${[...v.err,...v.warn].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+ ${a.closeNote?`<p><b>Justificación de cierre con pendientes:</b> ${esc(a.closeNote)}</p>`:''}
+ <div class="signs"><div>${a.signature?.startsWith('data:image/png;base64,')?`<img src="${esc(a.signature)}" alt="Firma">`:''}<p>Auditor: ${esc(a.visit.auditors)}</p></div><div><p style="margin-top:70px">Recibe: ${esc(a.receivedBy)}</p></div></div></div>`}
+const REPORT_CSS=`.rep{font:13px/1.45 Arial,sans-serif;color:#111;background:#fff;max-width:900px;margin:0 auto;padding:16px}.rep h1{font-size:22px;color:#0a2230}.rep h2{font-size:16px;margin:20px 0 8px;border-bottom:3px solid #0a7d73;padding-bottom:3px;break-after:avoid}.rep h3{font-size:14px;margin:14px 0 6px;break-after:avoid}.rep p{margin:5px 0}.rep ul{margin:4px 0 4px 20px}.rep .sub{color:#444}.rep table{width:100%;border-collapse:collapse;margin:6px 0}.rep th,.rep td{border:1px solid #bbb;padding:4px 6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}.rep th{background:#eef1f4}.rep td.bad{background:#fbe1df;font-weight:700}.rep .pics{display:flex;flex-wrap:wrap;gap:8px}.rep figure{width:calc(50% - 4px);margin:0;break-inside:avoid}.rep figure img{width:100%;max-height:300px;object-fit:contain;background:#eee}.rep figcaption{font-size:11px;color:#444}.rep .find{break-inside:avoid-page}.rep tr{break-inside:avoid}.rep .signs{display:flex;gap:30px;margin-top:30px;break-inside:avoid}.rep .signs>div{flex:1;border-bottom:1px solid #333}.rep .signs img{max-width:220px;max-height:90px}`;
+
+/* ---------- Paquetes y respaldo ---------- */
+async function buildPackage(list,full){const files=[],meta=[],ph=await photosFor(list);
+ for(const a of list)ph.filter(p=>p.auditId===a.id).forEach((p,i)=>{const file=photoName(a,p,i);files.push({name:file,data:p.blob});const{blob,...m}=p;meta.push({...m,file})});
+ const data={app:'auditoria-om',version:VERSION,exportedAt:now(),audits:list,photos:meta};if(full){data.sites=S.sites;data.settings=S.settings}
+ files.unshift({name:'datos.json',data:JSON.stringify(data)});
+ files.push({name:'hallazgos.csv',data:toCSV(findingRows(list.flatMap(a=>a.findings.map(f=>({a,f})))))},{name:'mediciones.csv',data:toCSV(measRows(list))},{name:'checklist.csv',data:toCSV(checkRows(list))});
+ if(!full&&list.length===1)files.push({name:'informe.html',data:await reportHTML(list[0])});
+ return zip(files)}
+const lst=(v,L)=>Array.isArray(v)&&v.every(x=>x&&typeof x==='object'&&okId(x.id))?v:L;
+function cleanAudit(a){if(!a||!okId(a.id)||!a.site||!a.visit||!Array.isArray(a.findings)||!a.energy||!a.clima||!a.spat||!Array.isArray(a.carry))return null;
+ if(![a.energy.banks,a.clima.units,a.spat.points].every(l=>Array.isArray(l)&&l.every(x=>x&&okId(x.id))))return null;
+ if(a.findings.some(f=>!okId(f.id)||!SEVS[f.severity]||!Number.isInteger(f.num)||!Array.isArray(f.history)||!f.extra))return null;
+ if(a.carry.some(c=>!c||!okId(c.fid)||!okId(c.aid)))return null;
+ const b=newAudit(),o={...b,...a,site:{...b.site,...a.site},visit:{...b.visit,...a.visit},safety:a.safety||{},check:a.check||{},energy:{...b.energy,...a.energy,ac:{...b.energy.ac,...a.energy.ac},rect:{...b.energy.rect,...a.energy.rect},gen:{...b.energy.gen,...a.energy.gen}}};
+ if(o.visit.gps&&!['lat','lon','acc'].every(k=>Number.isFinite(o.visit.gps[k])))o.visit.gps=null;
+ if(typeof o.signature!=='string'||!/^(data:image\/png;base64,[A-Za-z0-9+/=]*)?$/.test(o.signature))o.signature='';
+ return o}
+async function importPackage(file){const files=await unzip(file),j=files.get('datos.json');if(!j)throw new Error('El ZIP no contiene datos de auditoría');
+ const data=JSON.parse(await j.text());if(data.app!=='auditoria-om')throw new Error('El paquete no es de la app O&M');
+ let added=0,skipped=0,bad=0;for(const raw of data.audits||[]){const a=cleanAudit(raw);if(!a){bad++;continue}
+  const cur=S.audits.find(x=>x.id===a.id);if(cur&&cur.updatedAt>=a.updatedAt){skipped++;continue}
+  if(cur){for(const p of await DB.photos(a.id))await DB.del('photos',p.id);S.audits.splice(S.audits.indexOf(cur),1)}
+  for(const m of(data.photos||[]).filter(p=>p.auditId===a.id)){const b=files.get(m.file);if(!b||!okId(m.id)||typeof m.tag!=='string'||typeof m.takenAt!=='string')continue;const{file:_,...p}=m;if(p.gps&&!Number.isFinite(p.gps.lat))p.gps=null;await DB.put('photos',{...p,blob:new Blob([b],{type:'image/jpeg'})})}
+  await DB.put('audits',a);S.audits.push(a);added++}
+ for(const s of data.sites||[])if(s?.code&&s.info&&!S.sites.some(x=>x.code===s.code)){await DB.put('sites',s);S.sites.push(s)}
+ S.photos=[];return{added,skipped,bad}}
+
+/* ---------- Interfaz ---------- */
+let route=[],cur=null,toolStop=null,lastHash='';
+const openSet=new Set;
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',3200)}
+let modalClose=null;
+function openModal(html,onClose){closeModal();$('#modal').innerHTML=`<div class="box" role="dialog" aria-modal="true">${html}</div>`;$('#modal').classList.add('on');modalClose=onClose||null}
+function closeModal(){const f=modalClose;modalClose=null;$('#modal').classList.remove('on');$('#modal').innerHTML='';f?.()}
+function ask(msg,ok='Aceptar'){return new Promise(res=>{let done=false;openModal(`<p style="margin-bottom:14px">${esc(msg)}</p><div class="row"><button class="pri" id="askOk">${esc(ok)}</button><button id="askNo">Cancelar</button></div>`,()=>{if(!done)res(false)});$('#askOk').onclick=()=>{done=true;closeModal();res(true)};$('#askNo').onclick=()=>closeModal()})}
+const go=h=>{if(location.hash===h)render();else location.hash=h};
+
+const F=(label,path,value,attr='')=>`<label>${label}<input data-b="${path}" value="${esc(value)}" ${attr}></label>`;
+const Ta=(label,path,value)=>`<label>${label}<textarea data-b="${path}">${esc(value)}</textarea></label>`;
+const options=(list,v)=>(v&&!list.includes(v)?[v,...list]:list).map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('');
+const Sel=(label,path,value,list,attr='')=>`<label>${label}<select data-b="${path}" ${attr}>${options(list,value)}</select></label>`;
+const SelB=(label,path,value,list,attr='')=>`<label>${label}<select data-b="${path}" ${attr}><option value="">—</option>${options(list,value)}</select></label>`;
+const M=(label,path,value,key,attr='')=>F(label,path,value,`data-m="${esc(key)}" inputmode="decimal" ${attr}`);
+const sevTag=f=>`<span class="tag ${SEVS[f.severity].c}">${esc(f.severity)}</span> <span class="tag ${DONE.includes(f.status)?'ok':''}">${esc(f.status)}</span>${overdue(f)?' <span class="tag bad">VENCIDO</span>':''}`;
+const det=(key,title,body)=>`<details data-key="${esc(key)}" ${openSet.has(key)?'open':''} style="margin-top:10px"><summary style="cursor:pointer;font-weight:600;padding:8px 0">${title}</summary>${body}</details>`;
+const dayStr=d=>d?d.split('-').reverse().join('/'):'';
+
+const auditItem=a=>{const open=a.findings.filter(f=>!DONE.includes(f.status)).length,h=health(a);
+ return`<a class="item" href="#/audit/${a.id}/${a.status==='cerrada'?'cierre':'datos'}"><div class="row sp"><b>${esc(a.site.code||'Sin código')} ${esc(a.site.name)}</b><span class="tag ${a.status==='cerrada'?'ok':'warn'}">${a.status==='cerrada'?'Cerrada':'En curso'}</span></div><div class="mut">${esc(dayStr(a.visit.date))} · ${esc(a.visit.auditors||'sin auditor')} · conformidad ${h.pct===null?'—':h.pct+' %'} · ${open} hallazgo(s) abierto(s)</div></a>`};
+const sortedAudits=()=>[...S.audits].sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+const filtered=()=>{const F_=S.filter,rank=Object.keys(SEVS),q=F_.q.toLowerCase();return allFindings().filter(({a,f})=>(!F_.area||f.area===F_.area)&&(!F_.sev||f.severity===F_.sev)&&(!q||`${a.site.code} ${a.site.name} ${f.title} ${f.place}`.toLowerCase().includes(q))&&(F_.st==='all'||(F_.st==='late'?overdue(f):F_.st==='pend'?f.status==='Abierto':!DONE.includes(f.status)))).sort((x,y)=>rank.indexOf(x.f.severity)-rank.indexOf(y.f.severity)||x.f.createdAt.localeCompare(y.f.createdAt))};
+function findingsList(){const l=filtered();return l.map(({a,f})=>{const r=recur(a,f);return`<div class="card"><div>${sevTag(f)}${r?` <span class="tag warn">Reincidente ×${r}</span>`:''}</div><b>${esc(f.title||'(sin título)')}</b><div class="mut">${esc(a.site.code)} ${esc(a.site.name)} · ${esc(f.place||'Sitio')} · ${esc(f.area)}${f.due&&!DONE.includes(f.status)?' · vence '+dt(f.due):''}</div>
+ <div class="row" style="margin-top:8px"><select class="sm" style="width:auto;min-height:36px;margin:0" data-fst="${a.id}:${f.id}" aria-label="Estado">${options(STATES,f.status)}</select><button class="sm" data-act="openf" data-a="${a.id}" data-f="${f.id}">Abrir</button><button class="sm pri" data-act="esc" data-a="${a.id}" data-f="${f.id}">Escalar</button></div></div>`}).join('')||'<div class="card mut">No hay hallazgos con este filtro.</div>'}
+function pickList(q){q=q.toLowerCase();let l=S.sites.filter(s=>`${s.code} ${s.info.name} ${s.info.region}`.toLowerCase().includes(q));
+ if(S.near)l=S.near.map(n=>({...S.sites.find(s=>s.code===n.code),d:n.d})).filter(s=>s.code&&l.some(x=>x.code===s.code));
+ return l.slice(0,15).map(s=>`<button class="full" style="margin-bottom:6px;justify-content:flex-start" data-act="fromsite" data-code="${esc(s.code)}">${esc(s.code)} · ${esc(s.info.name)}${s.d!==undefined?' · '+dist(s.d):''}</button>`).join('')||'<p class="mut">Sin coincidencias.</p>'}
+
+const V={
+home(){const all=allFindings(),open=all.filter(x=>!DONE.includes(x.f.status));
+ const byArea=AREAS.map(ar=>[ar,open.filter(x=>x.f.area===ar).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...byArea.map(x=>x[1]));
+ const latest=new Map;for(const a of S.audits.filter(a=>a.site.code)){const c=latest.get(a.site.code);if(!c||a.createdAt>c.createdAt)latest.set(a.site.code,a)}
+ const worst=[...latest.values()].map(a=>({a,h:health(a)})).filter(x=>x.h.pct!==null).sort((x,y)=>x.h.pct-y.h.pct).slice(0,5);
+ const stale=S.audits.length&&(!S.settings.lastBackup||Date.now()-new Date(S.settings.lastBackup)>3*864e5);
+ return`${DB.db?'':'<div class="warnbox"><b>Modo de prueba:</b> este navegador no permite guardar datos. Todo se perderá al cerrar. Instale la app desde su dirección web antes de usarla en campo.</div>'}
+ ${stale?'<div class="warnbox">Los datos solo están en este teléfono. <a href="#/settings" style="color:inherit"><b>Haga un respaldo</b></a>.</div>':''}
+ <div class="kpis"><div class="kpi"><b>${S.audits.filter(a=>a.status!=='cerrada').length}</b><small>En curso</small></div><div class="kpi"><b>${S.audits.filter(a=>a.status==='cerrada').length}</b><small>Cerradas</small></div><div class="kpi"><b>${open.length}</b><small>Abiertos</small></div>
+ <div class="kpi"><b style="color:var(--bad)">${open.filter(x=>x.f.severity==='Crítica').length}</b><small>Críticos</small></div><div class="kpi"><b>${open.filter(x=>x.f.status==='Abierto').length}</b><small>Sin escalar</small></div><div class="kpi"><b style="color:var(--bad)">${open.filter(x=>overdue(x.f)).length}</b><small>Vencidos</small></div></div>
+ <a class="btn pri full" href="#/new" style="margin-bottom:12px">＋ Nueva auditoría</a>
+ ${byArea.length?`<div class="card"><h2>Hallazgos abiertos por área</h2>${byArea.map(([ar,n])=>`<button class="bar" data-act="areafilter" data-v="${esc(ar)}"><span class="n">${esc(ar)}</span><span class="t"><i style="width:${Math.round(100*n/mx)}%"></i></span><b>${n}</b></button>`).join('')}</div>`:''}
+ ${worst.length?`<div class="card"><h2>Sitios con menor conformidad</h2>${worst.map(({a,h})=>`<a class="item" href="#/audit/${a.id}/${a.status==='cerrada'?'cierre':'datos'}"><div class="row sp"><b>${esc(a.site.code)} ${esc(a.site.name)}</b><span class="tag ${hcls(h.pct)}">${h.pct} %</span></div><div class="mut">${esc(dayStr(a.visit.date))} · ${h.bad} punto(s) no conformes</div></a>`).join('')}</div>`:''}
+ <div class="card"><h2>Auditorías recientes</h2>${sortedAudits().slice(0,5).map(auditItem).join('')||'<p class="mut">Aún no hay auditorías. Toque «Nueva auditoría»; puede empezar con el sitio de ejemplo.</p>'}</div>`},
+audits(){const q=S.q.toLowerCase();return`<a class="btn pri full" href="#/new" style="margin-bottom:12px">＋ Nueva auditoría</a><label>Buscar por sitio, región o auditor<input id="q" value="${esc(S.q)}" type="search"></label><div class="card" id="list">${sortedAudits().filter(a=>`${a.site.code} ${a.site.name} ${a.site.region} ${a.visit.auditors}`.toLowerCase().includes(q)).map(auditItem).join('')||'<p class="mut">Sin resultados.</p>'}</div>`},
+new(){return`<div class="card"><h2>Desde la base de sitios</h2>${S.sites.length?`<label>Escriba el código o nombre<input id="pick" type="search" autocomplete="off"></label><div class="row" style="margin-bottom:8px"><button class="sm" data-act="near">📍 Ordenar por cercanía</button>${S.near?'<button class="sm" data-act="nonear">Quitar orden</button>':''}</div><div id="picks">${pickList('')}</div>`:'<p class="mut">No hay sitios cargados. Importe su base (CSV) en Ajustes para traer los datos del sitio y su FLM.</p>'}</div>
+ <div class="card"><h2>Otras opciones</h2><div class="row"><button class="pri" data-act="blank">Sitio en blanco</button><button data-act="demo">Probar con sitio de ejemplo</button></div></div>`},
+findings(){const chip=(k,v,t)=>`<button class="chip ${S.filter[k]===v?'on':''}" data-act="filter" data-k="${k}" data-v="${esc(v)}">${esc(t)}</button>`;const l=filtered();
+ return`<div class="tabs">${chip('st','open','Abiertos')}${chip('st','all','Todos')}${chip('st','late','Vencidos')}${chip('st','pend','Sin escalar')}</div>
+ <label>Buscar sitio, título o equipo<input id="fq" type="search" value="${esc(S.filter.q)}"></label>
+ <div class="g2"><label>Área<select data-flt="area"><option value="">Todas</option>${AREAS.map(a=>`<option ${S.filter.area===a?'selected':''}>${esc(a)}</option>`).join('')}</select></label><label>Severidad<select data-flt="sev"><option value="">Todas</option>${Object.keys(SEVS).map(a=>`<option ${S.filter.sev===a?'selected':''}>${a}</option>`).join('')}</select></label></div>
+ <div class="row" style="margin-bottom:12px"><button data-act="fcsv" ${l.length?'':'disabled'}>Exportar CSV</button><button data-act="fsum" ${l.length?'':'disabled'}>Resumen por área</button></div><div id="flist">${findingsList()}</div>`},
+tools(){const k=route[1];return k?'<div class="card" id="tool"></div>':`<div class="card">${[['bateria','🔋 Autonomía de baterías','Horas de respaldo según capacidad y carga'],['comb','⛽ Autonomía del generador','Horas de combustible según carga y tanque']].map(([k,t,d])=>`<a class="item" href="#/tools/${k}"><b>${t}</b><div class="mut">${d}</div></a>`).join('')}</div><div class="warnbox">Son estimaciones simples. Para decisiones de mantenimiento use las curvas y datos del fabricante.</div>`},
+settings(){const s=S.settings;const I=(l,p,v,at='')=>`<label>${l}<input data-s="${p}" value="${esc(v)}" ${at}></label>`;
+ const LIM=[['dcMin','DC mínima de flotación (V)'],['dcMax','DC máxima de flotación (V)'],['acNom','AC nominal fase-neutro (V)'],['acTol','Tolerancia AC (± %)'],['autMin','Autonomía mínima de baterías (min)'],['tempBat','Temperatura máx. baterías (°C)'],['batAge','Antigüedad máx. baterías (años)'],['fuelMin','Combustible mínimo (%)'],['genBat','Batería de arranque mínima (V)'],['maint','Días máx. desde mantenimiento del generador'],['tempSala','Temperatura máx. de la sala (°C)'],['spat','Resistencia máx. de SPAT (Ω)']];
+ return`<div class="card"><h2>Identificación</h2>${I('Nombre del auditor','auditor',s.auditor)}${I('Empresa / gerencia (aparece en el informe)','company',s.company)}</div>
+ <div class="card"><h2>Límites técnicos</h2><p class="mut" style="margin-bottom:8px">Son valores propuestos de referencia. Ajústelos a los estándares de su empresa y del fabricante.</p><div class="g2">${LIM.map(([k,l])=>I(l,'lim.'+k,s.lim[k],'inputmode="decimal"')).join('')}</div></div>
+ <div class="card"><h2>Plazos de atención (horas)</h2><p class="mut" style="margin-bottom:8px">El plazo corre desde que se marca «escalado». Alinéelo con el SLA de su FLM.</p><div class="g2">${Object.keys(SEVS).map(k=>I(k,'sla.'+k,s.sla[k],'inputmode="numeric"')).join('')}</div></div>
+ <div class="card"><h2>Formato</h2><label>Separador decimal en CSV<select data-s="dec"><option value="," ${s.dec===','?'selected':''}>Coma (Excel en español)</option><option value="." ${s.dec==='.'?'selected':''}>Punto</option></select></label><label>Sello en las fotos (sitio, fecha, GPS)<select data-s="stamp"><option value="1" ${s.stamp?'selected':''}>Activado</option><option value="" ${s.stamp?'':'selected'}>Desactivado</option></select></label></div>
+ <div class="card"><h2>Contactos de escalamiento</h2>${AREAS.map(a=>det('c:'+a,esc(a),`<div class="g2">${I('WhatsApp (58412…)',`contacts.${a}.phone`,s.contacts[a]?.phone||'','inputmode="tel"')}${I('Correo',`contacts.${a}.email`,s.contacts[a]?.email||'','type="email"')}</div>`)).join('')}</div>
+ <div class="card"><h2>Base de sitios</h2><p class="mut" style="margin-bottom:8px">${S.sites.length} sitio(s) cargado(s). Columnas: ${SITE_COLS.join(', ')} (solo «sitio» es obligatoria).</p><div class="row"><label class="btn pri filebtn" style="margin:0">Importar CSV<input type="file" accept=".csv,.txt,text/csv" data-import="csv"></label><button data-act="template">Descargar plantilla</button>${S.sites.length?'<button class="dan" data-act="delsites">Borrar base</button>':''}</div></div>
+ <div class="card"><h2>Respaldo y consolidación</h2><p class="mut" style="margin-bottom:8px">Último respaldo: ${dt(s.lastBackup)}. «Importar» admite respaldos y paquetes ZIP de otros líderes; si una auditoría ya existe, se conserva la versión más reciente. Así se consolida el historial por sitio.</p><div class="row"><button class="pri" data-act="backup">Respaldar todo (ZIP)</button><label class="btn filebtn" style="margin:0">Importar ZIP<input type="file" accept=".zip,application/zip" data-import="zip"></label></div></div>
+ <p class="mut">Auditoría O&amp;M Campo v${VERSION}</p>`},
+audit(){const a=cur,tab=route[2]||'datos',open=a.findings.filter(f=>!DONE.includes(f.status)).length,lock=a.status==='cerrada'&&!['cierre','hallazgos'].includes(tab);
+ const tabs=[['datos','Datos'],['seguridad','Seguridad'],...(a.carry.length?[['pendientes',`Pendientes${a.carry.some(c=>!c.result)?' ('+a.carry.filter(c=>!c.result).length+')':' ✓'}`]]:[]),['medidas','Mediciones'],['checklist','Checklist'],['hallazgos',`Hallazgos${open?' ('+open+')':''}`],['fotos','Fotos'],['cierre','Cierre']];
+ return`<div class="tabs">${tabs.map(([k,t])=>`<a href="#/audit/${a.id}/${k}" class="${k===tab?'on':''}">${t}</a>`).join('')}</div>${lock?'<div class="warnbox">Auditoría cerrada: solo lectura. Puede reabrirla en «Cierre».</div>':''}<div ${lock?'data-lock':''}>${(T[tab]||T.datos)(a)}</div>`}
+};
+
+function slotHTML(a,tag,label,req){const list=S.photos.filter(p=>p.tag===tag),lock=a.status==='cerrada'&&!tag.startsWith('f:');
+ return`<div class="slot"><span>${esc(label)}${req?' <b style="color:var(--acc)" title="Requerida">*</b>':''} ${list.length?`<span class="tag ok">${list.length}</span>`:''}</span>${lock?'':`<span class="row"><label class="btn sm filebtn" style="margin:0">📷 Cámara<input type="file" accept="image/*" capture="environment" data-photo="${esc(tag)}"></label><label class="btn sm filebtn" style="margin:0">Galería<input type="file" accept="image/*" multiple data-photo="${esc(tag)}"></label></span>`}${list.length?`<div class="photos">${list.map(p=>`<div class="ph"><img src="${url(p)}" alt="${esc(label)}" data-act="view" data-p="${p.id}"></div>`).join('')}</div>`:''}</div>`}
+function chkRow(kind,k,l,v,extra=''){return`<div class="chk"><div class="row"><span>${l}</span><div class="seg" role="group" aria-label="${esc(l)}">${[['ok','OK'],['nok','No'],['na','N/A']].map(([s,t])=>`<button class="${v===s?'on '+s:''}" aria-pressed="${v===s}" data-act="chk" data-kind="${kind}" data-k="${k}" data-v="${s}">${t}</button>`).join('')}</div></div>${extra?`<div style="margin-top:6px">${extra}</div>`:''}</div>`}
+
+const SUBS={energia:['Energía comercial','Rectificador'],baterias:['Baterías'],generador:['Generador'],clima:['Climatización'],spat:['SPAT']};
+const SUB_T={energia:'Energía',baterias:'Baterías',generador:'Generador',clima:'Clima',spat:'SPAT'};
+function alertsHTML(a,sub){const all=evalMeas(a).filter(m=>SUBS[sub].includes(m.group)),bad=all.filter(m=>!m.ok);
+ if(!all.length)return'<p class="mut">Capture las mediciones para evaluarlas contra los límites.</p>';
+ return`<p style="margin-bottom:6px"><span class="tag ${bad.length?'bad':'ok'}">${bad.length?bad.length+' fuera de límite':'Todo dentro de límites'}</span> <span class="mut">${all.length} evaluada(s)</span></p>`+bad.map(m=>{const f=a.findings.find(x=>x.itemKey===m.key);return`<div class="alert"><span class="tag ${SEVS[m.sev].c}">${m.sev}</span> <b>${esc(m.place)}</b> · ${esc(m.label)}: <b>${esc(m.val)}</b><div class="mut">Límite ${esc(m.limit)}</div><div style="margin-top:6px">${f?`<button class="sm" data-act="openf" data-a="${a.id}" data-f="${f.id}">Ver hallazgo ${pad(f.num)}</button>`:`<button class="sm pri" data-act="flagfind" data-key="${esc(m.key)}">Crear hallazgo</button>`}</div></div>`}).join('')}
+const rmBtn=(act,attrs,label='Quitar')=>`<button class="sm dan" data-act="${act}" ${attrs}>${label}</button>`;
+function medidasHTML(a,sub){const E=a.energy,L=lim();
+ const pills=`<div class="tabs sub">${Object.keys(SUBS).map(k=>`<a href="#/audit/${a.id}/medidas/${k}" data-pill="${k}" class="${k===sub?'on':''}">${SUB_T[k]}<i></i></a>`).join('')}</div>`;
+ const alerts=`<div class="card"><h2>Evaluación</h2><div id="alerts">${alertsHTML(a,sub)}</div></div>`;
+ if(sub==='energia')return pills+`<div class="card"><h2>Energía comercial</h2><div class="g2">${SelB('Estado de la red','energy.ac.state',E.ac.state,['Presente','Ausente','Inestable'],'data-m="m:ac:state"')}${SelB('Sitio operando con','energy.ac.runOn',E.ac.runOn,['Comercial','Generador','Baterías'],'data-m="m:ac:runOn"')}</div><div class="g3">${['l1','l2','l3'].map(k=>M(`${k.toUpperCase()}-N (V)`,'energy.ac.'+k,E.ac[k],'m:ac:'+k)).join('')}</div><p class="mut">Rango aceptable: ${r1(L.acNom*(1-L.acTol/100))}–${r1(L.acNom*(1+L.acTol/100))} V</p></div>
+ <div class="card"><h2>Rectificador / cuadro de fuerza</h2>${F('Marca y modelo','energy.rect.model',E.rect.model)}<div class="g2">${M('Tensión DC (V)','energy.rect.dcv',E.rect.dcv,'m:rect:dcv')}${M('Corriente de carga (A)','energy.rect.load',E.rect.load,'')}${M('Módulos instalados','energy.rect.mods',E.rect.mods,'m:rect:mods')}${M('Módulos operativos','energy.rect.modsOk',E.rect.modsOk,'m:rect:mods')}</div>${SelB('Alarmas activas en el rectificador','energy.rect.alarm',E.rect.alarm,['No','Sí'],'data-m="m:rect:alarm"')}<p class="mut">Rango DC: ${L.dcMin}–${L.dcMax} V</p></div>`+alerts;
+ if(sub==='baterias')return pills+E.banks.map((b,i)=>{const p=`energy.banks.${i}`;return`<div class="card"><div class="row" style="flex-wrap:nowrap;align-items:flex-end"><div style="flex:1">${F('Banco',p+'.name',b.name)}</div>${rmBtn('delbank',`data-i="${i}" style="margin-bottom:8px"`)}</div>
+ <div class="g2">${Sel('Tecnología',p+'.tech',b.tech,BANK_TECH)}${M('Año de fabricación',p+'.year',b.year,`m:bank:${b.id}:age`,'inputmode="numeric"')}${M('Unidades / celdas',p+'.units',b.units,'')}${M('Unidades dañadas',p+'.bad',b.bad,`m:bank:${b.id}:bad`)}${M('Tensión del banco (V)',p+'.volt',b.volt,`m:bank:${b.id}:volt`)}${M('Autonomía estimada (min)',p+'.aut',b.aut,`m:bank:${b.id}:aut`)}${M('Temperatura (°C)',p+'.temp',b.temp,`m:bank:${b.id}:temp`)}${SelB('Estado visual',p+'.visual',b.visual,BANK_VIS,`data-m="m:bank:${b.id}:vis"`)}</div>${Ta('Observaciones',p+'.notes',b.notes)}</div>`}).join('')+`<button class="full" data-act="addbank" style="margin-bottom:12px">＋ Agregar banco</button>`+alerts+`<p class="mut">Límites: ${L.dcMin}–${L.dcMax} V · autonomía ≥ ${L.autMin} min · temperatura ≤ ${L.tempBat} °C · antigüedad ≤ ${L.batAge} años</p>`;
+ if(sub==='generador'){const g=E.gen,on=g.has==='Sí';return pills+`<div class="card"><h2>Motogenerador</h2>${SelB('¿El sitio tiene generador?','energy.gen.has',g.has,['Sí','No'])}${on?`<div class="g2">${F('Marca / modelo','energy.gen.brand',g.brand)}${M('Capacidad (kVA)','energy.gen.kva',g.kva,'')}${M('Horómetro (h)','energy.gen.hours',g.hours,'')}${M('Combustible (%)','energy.gen.fuel',g.fuel,'m:gen:fuel')}${SelB('Prueba de arranque','energy.gen.start',g.start,['OK','NOK'],'data-m="m:gen:start"')}${SelB('Transferencia (ATS)','energy.gen.ats',g.ats,['OK','NOK'],'data-m="m:gen:ats"')}${SelB('Nivel de aceite','energy.gen.oil',g.oil,['OK','NOK'],'data-m="m:gen:oil"')}${SelB('Refrigerante','energy.gen.coolant',g.coolant,['OK','NOK'],'data-m="m:gen:cool"')}${SelB('Fugas visibles','energy.gen.leaks',g.leaks,['No','Sí'],'data-m="m:gen:leak"')}${M('Batería de arranque (V)','energy.gen.batt',g.batt,'m:gen:batt')}</div>${F('Último mantenimiento','energy.gen.lastMaint',g.lastMaint,'type="date" data-m="m:gen:maint"')}<p class="mut">Límites: combustible ≥ ${L.fuelMin} % · batería ≥ ${L.genBat} V · mantenimiento ≤ ${L.maint} días</p>`:''}</div>`+(on?alerts:'')}
+ if(sub==='clima')return pills+`<div class="card"><h2>Climatización</h2>${M('Temperatura de la sala (°C)','clima.temp',a.clima.temp,'m:cl:temp')}<p class="mut">Límite: ≤ ${L.tempSala} °C</p></div>`+a.clima.units.map((u,i)=>{const p=`clima.units.${i}`;return`<div class="card"><div class="row" style="flex-wrap:nowrap;align-items:flex-end"><div style="flex:1">${F('Equipo',p+'.name',u.name)}</div>${rmBtn('delunit',`data-i="${i}" style="margin-bottom:8px"`)}</div><div class="g2">${Sel('Tipo',p+'.type',u.type,UNIT_TYPE)}${SelB('Estado',p+'.state',u.state,UNIT_STATE,`data-m="m:cl:${u.id}"`)}</div>${Ta('Observaciones',p+'.notes',u.notes)}</div>`}).join('')+`<button class="full" data-act="addunit" style="margin-bottom:12px">＋ Agregar equipo</button>`+alerts;
+ return pills+`<div class="card"><h2>Puesta a tierra (SPAT)</h2><p class="mut">Límite: ≤ ${L.spat} Ω. Mida con telurómetro y deje foto de la lectura.</p></div>`+a.spat.points.map((pt,i)=>{const p=`spat.points.${i}`;return`<div class="card"><div class="row" style="flex-wrap:nowrap;align-items:flex-end"><div style="flex:1">${F('Punto de medición',p+'.name',pt.name)}</div>${rmBtn('delpoint',`data-i="${i}" style="margin-bottom:8px"`)}</div><div class="g2">${M('Resistencia (Ω)',p+'.ohm',pt.ohm,'m:sp:'+pt.id)}${Sel('Método',p+'.method',pt.method,SPAT_M)}</div></div>`}).join('')+`<button class="full" data-act="addpoint" style="margin-bottom:12px">＋ Agregar punto</button>`+alerts}
+
+const T={
+datos(a){const g=a.visit.gps,la=num(a.site.lat),lo=num(a.site.lon),hist=sortedAudits().filter(x=>x.id!==a.id&&a.site.code&&x.site.code===a.site.code);
+ return`<div class="card"><h2>Sitio</h2><div class="g2">${F('Código del sitio *','site.code',a.site.code,'autocapitalize="characters"')}${F('Nombre','site.name',a.site.name)}${F('Región','site.region',a.site.region)}${F('Estado','site.state',a.site.state)}${Sel('Tipo','site.type',a.site.type,['Torre autosoportada','Torre ventada','Monopolo','Azotea','Mástil / poste','Camuflado','Indoor'])}${F('Altura estructura (m)','site.height',a.site.height,'inputmode="decimal"')}${F('Latitud plan','site.lat',a.site.lat)}${F('Longitud plan','site.lon',a.site.lon)}</div>${F('FLM responsable','site.flm',a.site.flm)}${F('Dirección / referencia','site.address',a.site.address)}${F('Notas de acceso (llaves, contacto)','site.access',a.site.access)}</div>
+ <div class="card"><h2>Posición en sitio</h2>${g?`<p><b>${g.lat.toFixed(6)}, ${g.lon.toFixed(6)}</b> (±${Math.round(g.acc)} m)</p><p class="mut">${dt(g.at)}${la!==null&&lo!==null?` · a ${dist(haversine({lat:la,lon:lo},g))} del plan`:''}</p>`:'<p class="mut">Sin capturar.</p>'}<div class="row" style="margin-top:8px"><button class="pri" data-act="gps">📍 Capturar GPS</button>${g?`<a class="btn" target="_blank" rel="noopener" href="https://maps.google.com/?q=${g.lat},${g.lon}">Ver mapa</a>`:''}</div></div>
+ <div class="card"><h2>Visita</h2><div class="g2">${F('Fecha','visit.date',a.visit.date,'type="date"')}${Sel('Motivo','visit.reason',a.visit.reason,VISIT_REASONS)}${F('Hora inicio','visit.start',a.visit.start,'type="time"')}${F('Hora fin','visit.end',a.visit.end,'type="time"')}</div>${F('Auditor(es) *','visit.auditors',a.visit.auditors)}<div class="g2">${F('Acompañantes / cuadrilla FLM','visit.crew',a.visit.crew)}${F('OT / ticket','visit.ticket',a.visit.ticket)}</div>${F('Clima','visit.weather',a.visit.weather)}</div>
+ ${hist.length?`<div class="card"><h2>Historial de este sitio</h2>${hist.map(auditItem).join('')}</div>`:''}
+ <button class="dan full" data-act="delaudit">Eliminar auditoría</button>`},
+seguridad(a){return`<div class="warnbox">Antes de entrar o subir: complete estos puntos. Si alguno está en «No», detenga el trabajo y repórtelo.</div><div class="card">${SAFETY.map(([k,l])=>chkRow('safety',k,l,a.safety[k])).join('')}</div>`},
+pendientes(a){return`<div class="warnbox">Hallazgos abiertos de visitas anteriores a este sitio. Verifique cada uno en campo: si fue corregido, deje foto de evidencia.</div>`+a.carry.map((c,i)=>{const o=S.audits.find(x=>x.id===c.aid),f=o?.findings.find(x=>x.id===c.fid);
+  return`<div class="card"><div class="mut">${esc(c.code)} · abierto desde ${esc(dt(c.since))}</div><div><span class="tag ${SEVS[c.severity]?.c||''}">${esc(c.severity)}</span> <span class="tag">${esc(f?.status||'—')}</span></div><b>${esc(c.title||'(sin título)')}</b><div class="mut">${esc(c.area)} · ${esc(c.category)}</div>
+  <div class="seg" style="margin-top:8px;width:max-content;max-width:100%" role="group" aria-label="Resultado de la verificación">${[['Resuelto','ok'],['Persiste','nok'],['No verificable','na']].map(([v,cl])=>`<button class="${c.result===v?'on '+cl:''}" aria-pressed="${c.result===v}" data-act="carry" data-i="${i}" data-v="${v}" style="min-width:90px">${v}</button>`).join('')}</div>
+  <label style="margin-top:8px">Nota de verificación<input data-b="carry.${i}.note" value="${esc(c.note)}"></label>${slotHTML(a,'v:'+c.fid,'Evidencia de verificación',false)}
+  ${c.result==='Persiste'&&f?`<div class="row" style="margin-top:8px"><button class="sm pri" data-act="esc" data-a="${c.aid}" data-f="${c.fid}">Escalar de nuevo</button></div>`:''}</div>`}).join('')},
+medidas(a){return medidasHTML(a,SUBS[route[3]]?route[3]:'energia')},
+checklist(a){return CHECK.map(([g,items])=>`<div class="card"><h2>${g}</h2>${items.map(([k,l])=>{const c=a.check[k]||{},f=a.findings.find(x=>x.itemKey===k);return chkRow('check',k,l,c.s,c.s==='nok'?`<input data-b="check.${k}.note" value="${esc(c.note||'')}" placeholder="Describa lo observado"><div class="row" style="margin-top:6px">${f?`<button class="sm" data-act="openf" data-a="${a.id}" data-f="${f.id}" data-free>Ver hallazgo ${pad(f.num)}</button>`:`<button class="sm pri" data-act="chkfind" data-k="${k}">Crear hallazgo</button>`}</div>`:'')}).join('')}</div>`).join('')},
+hallazgos(a){const inc=f=>INCIDENT.includes(f.category);
+ return`<button class="pri full" data-act="addfind" style="margin-bottom:12px">＋ Registrar hallazgo</button>
+ ${[...a.findings].reverse().map(f=>{const i=a.findings.indexOf(f),p=`findings.${i}`,r=recur(a,f);return`<div class="card" id="f-${f.id}"><div class="mut">${esc(fcode(a,f))}</div><div>${sevTag(f)}${r?` <span class="tag warn">Reincidente ×${r}</span>`:''}</div><b>${esc(f.title||'(sin título)')}</b><div class="mut">${esc(f.area)} · ${esc(f.place||'Sitio')}</div>
+ <div class="row" style="margin-top:8px"><button class="pri sm" data-act="esc" data-a="${a.id}" data-f="${f.id}">Escalar a ${esc(f.area)}</button></div>
+ ${det('f:'+f.id,'Detalle, fotos y seguimiento',`${F('Título *',p+'.title',f.title)}<div class="g2">${Sel('Categoría',p+'.category',f.category,Object.keys(CATS))}${Sel('Severidad',p+'.severity',f.severity,Object.keys(SEVS))}${Sel('Área responsable',p+'.area',f.area,AREAS)}${Sel('Estado',p+'.status',f.status,STATES)}</div><p class="mut" style="margin-bottom:8px">${esc(f.severity)}: ${SEVS[f.severity].d} · plazo sugerido ${slaH(f.severity)} h</p>
+ ${F('Lugar o equipo (p. ej. Banco 2, AA 1, cerca norte)',p+'.place',f.place)}${Ta('Descripción',p+'.desc',f.desc)}${Ta('Acción requerida',p+'.action',f.action)}${F('OT / ticket del área o del FLM',p+'.ticket',f.ticket)}
+ ${inc(f)?`<h3>Datos del incidente</h3>${Ta('Elementos afectados o faltantes (cantidades)',p+'.extra.items',f.extra.items)}${F('N.º de denuncia o acta',p+'.extra.report',f.extra.report)}${SelB('Impacto en el servicio',p+'.extra.impact',f.extra.impact,['Sin impacto','Degradación','Sitio fuera de servicio'])}`:''}
+ ${slotHTML(a,'f:'+f.id,'Evidencia fotográfica',false)}<h3>Historial</h3>${f.history.map(h=>`<div class="mut">${dt(h.at)} — ${esc(h.text)}</div>`).join('')}<div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="note-${f.id}" placeholder="Nota de seguimiento"><button class="sm" data-act="note" data-f="${f.id}">Anotar</button></div>${a.status==='cerrada'?'':`<button class="dan sm" data-act="delfind" data-f="${f.id}" style="margin-top:10px">Eliminar hallazgo</button>`}`)}</div>`}).join('')||'<div class="card mut">Sin hallazgos. Se crean desde Mediciones (fuera de límite), desde un punto «No OK» del checklist o con el botón de arriba.</div>'}`},
+fotos(a){const E=a.energy,groups=[['Sitio',SITE_SLOTS.map(([k,l,r])=>[k,l,r])],
+  ...E.banks.map(b=>[b.name,BANK_SLOTS.map(([k,l])=>[`${b.id}:${k}`,l,false])]),...(E.gen.has==='Sí'?[['Generador',GEN_SLOTS.map(([k,l])=>[`gen:${k}`,l,false])]]:[]),
+  ...a.clima.units.map(u=>[u.name,UNIT_SLOTS.map(([k,l])=>[`${u.id}:${k}`,l,false])]),...a.spat.points.map(p=>[`SPAT ${p.name}`,PT_SLOTS.map(([k,l])=>[`${p.id}:${k}`,l,false])])];
+ const req=SITE_SLOTS.filter(s=>s[2]).map(s=>s[0]),have=req.filter(t=>S.photos.some(p=>p.tag===t)).length;
+ return`<div class="card"><b>${have} de ${req.length}</b> fotos requeridas (*) · ${S.photos.length} en total</div>`+groups.map(([n,sl])=>`<div class="card"><h2>${esc(n)}</h2>${sl.map(([t,l,r])=>slotHTML(a,t,l,r)).join('')}</div>`).join('')},
+cierre(a){const v=validate(a),closed=a.status==='cerrada',h=health(a),pend=a.carry.filter(c=>c.result==='Persiste').length;
+ return`<div class="card"><h2>Conformidad del sitio</h2><div class="row sp"><span class="health ${hcls(h.pct)}">${h.pct===null?'—':h.pct+' %'}</span><span class="mut">${h.ok} conformes · ${h.bad} no conformes${a.carry.length?`<br>Pendientes previos: ${a.carry.filter(c=>c.result==='Resuelto').length} resueltos · ${pend} persisten`:''}</span></div></div>
+ <div class="card"><h2>Control de calidad</h2>${v.err.length?`<p><span class="tag bad">${v.err.length} pendiente(s) obligatorio(s)</span></p><ul style="margin:6px 0 10px 20px">${v.err.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p><span class="tag ok">Sin pendientes obligatorios</span></p>'}${v.warn.length?det('warns',`${v.warn.length} advertencia(s)`,`<ul style="margin-left:20px">${v.warn.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`):''}</div>
+ <div class="card" ${closed?'data-lock':''}><h2>Conclusiones y firma</h2>${Ta('Conclusiones y recomendaciones','conclusion',a.conclusion)}${F('Recibe / revisa (nombre)','receivedBy',a.receivedBy)}<label>Firma del auditor</label>${a.signature?`<img src="${esc(a.signature)}" alt="Firma" style="max-width:100%;background:#fff;border-radius:8px">${closed?'':'<button class="sm" data-act="clearsign">Borrar firma</button>'}`:closed?'<p class="mut">Sin firma.</p>':'<canvas class="sign" id="sign" width="600" height="250"></canvas>'}</div>
+ <div class="card"><h2>Informe y exportación</h2><div class="row"><button class="pri" data-act="print">Imprimir / guardar PDF</button><button data-act="rhtml">Compartir informe</button><button data-act="rzip">Paquete ZIP con fotos</button><button data-act="mcsv">CSV de mediciones</button><button data-act="hcsv">CSV de hallazgos</button><button data-act="summary">Resumen para WhatsApp</button></div></div>
+ ${closed?`<button class="full" data-act="reopen">Reabrir auditoría</button>`:`${v.err.length?'<label>Para cerrar con pendientes, justifique<textarea data-b="closeNote">'+esc(a.closeNote)+'</textarea></label>':''}<button class="pri full" data-act="close">Cerrar auditoría</button>`}`}
+};
+function paint(){if(!cur)return;const meas=evalMeas(cur),bad=new Set(meas.filter(m=>!m.ok).map(m=>m.key));
+ $$('[data-m]').forEach(el=>el.classList.toggle('oot',bad.has(el.dataset.m)));
+ const sub=SUBS[route[3]]?route[3]:'energia',al=$('#alerts');if(al)al.innerHTML=alertsHTML(cur,sub);
+ $$('[data-pill]').forEach(p=>{const n=meas.filter(m=>!m.ok&&SUBS[p.dataset.pill].includes(m.group)).length;p.querySelector('i').textContent=n?` (${n})`:''})}
+function drawSign(){const c=$('#sign');if(!c)return;const x=c.getContext('2d');x.lineWidth=3;x.lineCap='round';x.strokeStyle='#0a2230';let down=false,moved=false;
+ const pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+ c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);x.beginPath();x.moveTo(...pt(e))};c.onpointermove=e=>{if(!down)return;moved=true;x.lineTo(...pt(e));x.stroke()};
+ c.onpointerup=c.onpointercancel=()=>{if(down&&moved){cur.signature=c.toDataURL('image/png');touch(cur)}down=false}}
+
+/* ---------- GPS y herramientas ---------- */
+function getGPS(ms=10000){return new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error('Este dispositivo no ofrece GPS'));let best=null;
+ const end=()=>{clearTimeout(t);navigator.geolocation.clearWatch(w);best?res(best):rej(new Error('Sin posición. Active el GPS, salga a cielo abierto y reintente.'))};
+ const w=navigator.geolocation.watchPosition(p=>{const c=p.coords;if(!best||c.accuracy<best.acc)best={lat:c.latitude,lon:c.longitude,acc:c.accuracy,at:now()};if(best.acc<=8)end()},e=>{if(e.code===1){best=null;clearTimeout(t);navigator.geolocation.clearWatch(w);rej(new Error('Permiso de ubicación denegado'))}},{enableHighAccuracy:true,maximumAge:0,timeout:ms});
+ const t=setTimeout(end,ms)})}
+const hhmm=h=>{if(!Number.isFinite(h)||h<0)return'—';const m=Math.round(h*60);return`${Math.floor(m/60)} h ${pad(m%60)} min`};
+function calcTool(el,kind){const bat=kind==='bateria';
+ const fields=bat?[['ah','Capacidad por string (Ah)','200'],['st','Strings en paralelo','1'],['i','Corriente de carga del sitio (A)','40'],['dod','Profundidad de descarga útil (%)','80']]:[['l','Capacidad del tanque (L)','500'],['p','Nivel actual (%)','75'],['kw','Carga del generador (kW)','15'],['c','Consumo específico (L/kWh)','0,28']];
+ el.innerHTML=`<h2>${bat?'Autonomía de baterías':'Autonomía del generador'}</h2><div class="g2">${fields.map(([k,l,v])=>`<label>${l}<input id="c_${k}" value="${v}" inputmode="decimal"></label>`).join('')}</div><div id="cres"></div><p class="mut">${bat?'Autonomía ≈ Ah × strings × DoD ÷ carga. No considera envejecimiento, temperatura ni la curva de descarga.':'Autonomía ≈ litros disponibles ÷ (kW × L/kWh). El consumo real depende del motor y del factor de carga.'}</p>`;
+ const upd=()=>{const g=k=>num($('#c_'+k,el).value);let h;
+  if(bat){const x=g('ah')*g('st')*(g('dod')/100)/g('i');h=x;const need=lim().autMin/60;$('#cres',el).innerHTML=`<p>Autonomía estimada: <b>${hhmm(h)}</b></p><p><span class="tag ${h>=need?'ok':'bad'}">${h>=need?'Cumple':'No cumple'} el mínimo de ${lim().autMin} min</span></p>`}
+  else{const lph=g('kw')*g('c'),L=g('l')*g('p')/100;h=L/lph;$('#cres',el).innerHTML=`<p>Consumo: <b>${fmt(lph)} L/h</b> · combustible disponible <b>${fmt(L)} L</b></p><p>Autonomía estimada: <b>${hhmm(h)}</b></p>`}};
+ el.oninput=upd;upd();return()=>{}}
+const TOOLS={bateria:el=>calcTool(el,'bateria'),comb:el=>calcTool(el,'comb')};
+function stopTool(){toolStop?.();toolStop=null}
+
+/* ---------- Escalamiento ---------- */
+async function escalate(a,f){const msg=findingText(a,f),c=S.settings.contacts[f.area]||{},phone=String(c.phone||'').replace(/\D/g,''),sub=`[${f.severity}] ${a.site.code} - ${f.title}`,n=(await DB.photos(a.id)).filter(p=>p.tag==='f:'+f.id).length;
+ openModal(`<h2 style="margin-bottom:8px">Escalar a ${esc(f.area)}</h2>${f.title.trim()?'':'<div class="warnbox">Este hallazgo no tiene título.</div>'}<pre class="msg">${esc(msg)}</pre><div class="row"><a class="btn pri" target="_blank" rel="noopener" href="https://wa.me/${phone}?text=${encodeURIComponent(msg)}">WhatsApp</a><a class="btn" href="mailto:${encodeURIComponent(c.email||'')}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(msg)}">Correo</a><button id="shph">Compartir con fotos (${n})</button><button id="cpy">Copiar texto</button></div><p class="mut" style="margin:10px 0">${phone||c.email?'':'Puede guardar el contacto de cada área en Ajustes. '}Después de enviarlo, confirme para iniciar el plazo de ${slaH(f.severity)} h.</p><div class="row"><button class="pri" id="mark">✔ Marcar como escalado</button><button data-act="x">Cerrar</button></div>`);
+ $('#cpy').onclick=async()=>{try{await navigator.clipboard.writeText(msg);toast('Texto copiado')}catch(e){toast('No se pudo copiar; mantenga pulsado el texto')}};
+ $('#shph').onclick=async()=>{const files=(await DB.photos(a.id)).filter(p=>p.tag==='f:'+f.id).map((p,i)=>new File([p.blob],`${slug(fcode(a,f))}_${i+1}.jpg`,{type:'image/jpeg'}));const data=files.length?{files,text:msg}:{text:msg};
+  if(navigator.share&&(!navigator.canShare||navigator.canShare(data))){try{await navigator.share(data)}catch(e){}}else{for(const x of files)download(x.name,x);toast(files.length?'Fotos descargadas; adjúntelas al mensaje':'Use WhatsApp, correo o copiar')}};
+ $('#mark').onclick=()=>{f.escalatedAt=now();f.due=new Date(Date.now()+slaH(f.severity)*36e5).toISOString();if(f.status==='Abierto')f.status='Escalado';f.history.push({at:now(),text:`Escalado a ${f.area}`});touch(a);closeModal();render();toast('Hallazgo escalado')}}
+function summary(a){const h=health(a),m=flagsOf(a);
+ return[`*AUDITORÍA O&M — ${a.site.code} ${a.site.name}*`,`Fecha: ${dayStr(a.visit.date)} · ${a.status==='cerrada'?'Cerrada':'En curso'}`,`Auditor: ${a.visit.auditors}`,a.site.flm&&`FLM: ${a.site.flm}`,`Conformidad: ${h.pct===null?'—':h.pct+' %'}`,'','*Mediciones fuera de límite*',...(m.length?m.map(x=>`• ${x.place}: ${x.label} ${x.val} (límite ${x.limit})`):['Ninguna']),'','*Hallazgos*',...(a.findings.length?a.findings.map(f=>`• [${f.severity}] ${f.title} → ${f.area} (${f.status})`):['Sin hallazgos']),a.carry.length?`\n*Pendientes previos:* ${a.carry.filter(c=>c.result==='Resuelto').length} resueltos, ${a.carry.filter(c=>c.result==='Persiste').length} persisten`:'',a.conclusion?`\n*Conclusión:* ${a.conclusion}`:''].filter(x=>x!==''&&x!==false&&x!==undefined).join('\n')}
+function textModal(title,msg){openModal(`<h2 style="margin-bottom:8px">${esc(title)}</h2><pre class="msg">${esc(msg)}</pre><div class="row"><a class="btn pri" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">WhatsApp</a><button id="cpy">Copiar</button><button data-act="x">Cerrar</button></div>`);$('#cpy').onclick=async()=>{try{await navigator.clipboard.writeText(msg);toast('Copiado')}catch(e){toast('No se pudo copiar')}}}
+
+/* ---------- Acciones ---------- */
+async function createAudit(site){const a=newAudit(site);S.audits.push(a);await DB.put('audits',a);openSet.clear();go(`#/audit/${a.id}/datos`);if(a.carry.length)setTimeout(()=>toast(`Este sitio tiene ${a.carry.length} hallazgo(s) abierto(s) por verificar`),400)}
+async function dropEntity(id){for(const p of S.photos.filter(p=>p.tag.startsWith(id+':')))await DB.del('photos',p.id);S.photos=S.photos.filter(p=>!p.tag.startsWith(id+':'))}
+const A={
+ x:()=>closeModal(),
+ blank:()=>createAudit(),demo:()=>createAudit(demoSite()),fromsite:d=>createAudit(S.sites.find(s=>s.code===d.code)),
+ near:async(d,b)=>{b.disabled=true;toast('Buscando posición…');try{const g=await getGPS(8000);S.near=S.sites.map(s=>({code:s.code,la:num(s.info.lat),lo:num(s.info.lon)})).filter(s=>s.la!==null&&s.lo!==null).map(s=>({code:s.code,d:haversine(g,{lat:s.la,lon:s.lo})})).sort((x,y)=>x.d-y.d);if(!S.near.length){S.near=null;toast('Los sitios no tienen coordenadas')}}catch(e){toast(e.message)}render()},
+ nonear:()=>{S.near=null;render()},
+ filter:d=>{S.filter[d.k]=d.v;render()},areafilter:d=>{S.filter.area=d.v;S.filter.st='open';go('#/findings')},
+ fcsv:()=>shareOrDownload(`hallazgos_${today()}.csv`,csvBlob(findingRows(filtered()))),
+ fsum:()=>textModal('Resumen de hallazgos por área',AREAS.map(ar=>{const l=filtered().filter(x=>x.f.area===ar);return l.length?`*${ar}* (${l.length})\n`+l.map(({a,f})=>`• [${f.severity}] ${a.site.code}: ${f.title} — ${f.status}${overdue(f)?' ⚠ VENCIDO':''}`).join('\n'):''}).filter(Boolean).join('\n\n')),
+ openf:d=>{openSet.add('f:'+d.f);go(`#/audit/${d.a}/hallazgos`);setTimeout(()=>$('#f-'+d.f)?.scrollIntoView({block:'start'}),80)},
+ esc:d=>{const a=S.audits.find(x=>x.id===d.a),f=a?.findings.find(x=>x.id===d.f);if(f)escalate(a,f)},
+ gps:async(d,b)=>{const a=cur;b.disabled=true;b.textContent='Buscando posición…';try{a.visit.gps=await getGPS();touch(a)}catch(e){toast(e.message)}render()},
+ delaudit:async()=>{const a=cur;if(!await ask(`¿Eliminar la auditoría de ${a.site.code||'este sitio'} con sus fotos y hallazgos? No se puede deshacer.`,'Eliminar'))return;await flush();for(const p of await DB.photos(a.id))await DB.del('photos',p.id);await DB.del('audits',a.id);S.audits.splice(S.audits.indexOf(a),1);go('#/audits')},
+ chk:d=>{const a=cur;if(d.kind==='safety')a.safety[d.k]=d.v;else(a.check[d.k]??={}).s=d.v;touch(a);render()},
+ chkfind:d=>{const[k,l,cat]=CHECK_ITEMS.find(i=>i[0]===d.k);const f=addFinding(cur,{title:`No conforme: ${l}`,category:cat,itemKey:k,kind:k,desc:cur.check[k]?.note||''});A.openf({a:cur.id,f:f.id})},
+ flagfind:d=>{const m=evalMeas(cur).find(x=>x.key===d.key);if(!m||cur.findings.some(f=>f.itemKey===m.key))return;const f=addFinding(cur,{title:`${m.label} fuera de límite: ${m.val}`,category:m.cat,severity:m.sev,place:m.place,itemKey:m.key,kind:m.kind,desc:`${m.place} — ${m.label}: ${m.val}. Límite: ${m.limit}.`});paint();toast(`Hallazgo ${pad(f.num)} creado; complete el detalle en «Hallazgos»`)},
+ addfind:()=>{const f=addFinding(cur,{});openSet.add('f:'+f.id);render()},
+ delfind:async d=>{const a=cur;if(!await ask('¿Eliminar este hallazgo y sus fotos?','Eliminar'))return;for(const p of S.photos.filter(p=>p.tag==='f:'+d.f))await DB.del('photos',p.id);S.photos=S.photos.filter(p=>p.tag!=='f:'+d.f);a.findings=a.findings.filter(f=>f.id!==d.f);touch(a);render()},
+ note:d=>{const t=$('#note-'+d.f).value.trim();if(!t)return;cur.findings.find(f=>f.id===d.f).history.push({at:now(),text:t});touch(cur);render()},
+ addbank:()=>{cur.energy.banks.push(newBank(cur.energy.banks.length+1));touch(cur);render()},
+ delbank:async d=>{const b=cur.energy.banks[d.i];if(!await ask(`¿Quitar ${b.name} y sus fotos?`,'Quitar'))return;await dropEntity(b.id);cur.energy.banks.splice(d.i,1);touch(cur);render()},
+ addunit:()=>{cur.clima.units.push(newUnit(cur.clima.units.length+1));touch(cur);render()},
+ delunit:async d=>{const u=cur.clima.units[d.i];if(!await ask(`¿Quitar ${u.name} y sus fotos?`,'Quitar'))return;await dropEntity(u.id);cur.clima.units.splice(d.i,1);touch(cur);render()},
+ addpoint:()=>{cur.spat.points.push(newPoint('Punto '+(cur.spat.points.length+1)));touch(cur);render()},
+ delpoint:async d=>{const p=cur.spat.points[d.i];if(!await ask(`¿Quitar el punto ${p.name} y sus fotos?`,'Quitar'))return;await dropEntity(p.id);cur.spat.points.splice(d.i,1);touch(cur);render()},
+ carry:d=>{const c=cur.carry[+d.i],o=S.audits.find(x=>x.id===c.aid),f=o?.findings.find(x=>x.id===c.fid);if(!f)return toast('El hallazgo original ya no existe');if(c.result===d.v)return;
+  if(c.result==='Resuelto'&&f.status==='Resuelto'){f.status=c.prev||'Abierto';f.history.push({at:now(),text:'Reabierto: se corrigió el resultado de la verificación'})}
+  if(d.v==='Resuelto'){c.prev=f.status;f.status='Resuelto';f.history.push({at:now(),text:`Verificado en sitio el ${dayStr(cur.visit.date)}: resuelto`})}else f.history.push({at:now(),text:`Verificado en sitio el ${dayStr(cur.visit.date)}: ${d.v.toLowerCase()}`});
+  c.result=d.v;c.at=now();touch(o);touch(cur);render()},
+ view:d=>{const p=S.photos.find(x=>x.id===d.p),a=cur,lock=a.status==='cerrada'&&!p.tag.startsWith('f:');openModal(`<img class="big" src="${url(p)}" alt=""><p class="mut" style="margin:8px 0">${esc(photoLabel(a,p))} · ${dt(p.takenAt)}</p><label>Comentario<input id="cap" value="${esc(p.caption)}" ${lock?'disabled':''}></label><div class="row"><button class="pri" data-act="x">Listo</button><button id="dl">Descargar</button>${lock?'':'<button class="dan" id="dp">Eliminar foto</button>'}</div>`,()=>render());
+  $('#cap').oninput=async e=>{p.caption=e.target.value;await DB.put('photos',p);touch(a)};$('#dl').onclick=()=>shareOrDownload(`${slug(a.site.code)}_${slug(photoLabel(a,p))}.jpg`,p.blob);
+  const del=$('#dp');if(del)del.onclick=async()=>{if(del.dataset.sure){await DB.del('photos',p.id);S.photos=S.photos.filter(x=>x!==p);touch(a);closeModal()}else{del.dataset.sure=1;del.textContent='Confirmar eliminación'}}},
+ clearsign:()=>{cur.signature='';touch(cur);render()},
+ print:async()=>{toast('Preparando informe…');$('#print').innerHTML=`<style>${REPORT_CSS}</style>`+await reportBody(cur);await Promise.all($$('#print img').map(i=>i.decode().catch(()=>{})));window.print()},
+ rhtml:async()=>shareOrDownload(`Informe_${slug(cur.site.code)}_${cur.visit.date}.html`,new Blob([await reportHTML(cur)],{type:'text/html'})),
+ rzip:async()=>{toast('Generando paquete…');await flush();shareOrDownload(`AuditoriaOM_${slug(cur.site.code)}_${cur.visit.date}.zip`,await buildPackage([cur],false))},
+ mcsv:()=>shareOrDownload(`mediciones_${slug(cur.site.code)}_${cur.visit.date}.csv`,csvBlob(measRows([cur]))),
+ hcsv:()=>shareOrDownload(`hallazgos_${slug(cur.site.code)}_${cur.visit.date}.csv`,csvBlob(findingRows(cur.findings.map(f=>({a:cur,f}))))),
+ summary:()=>textModal('Resumen de la auditoría',summary(cur)),
+ close:async()=>{const a=cur,v=validate(a);if(v.err.length&&a.closeNote.trim().length<10)return toast('Resuelva los pendientes o escriba una justificación (mínimo 10 caracteres)');if(!await ask(`¿Cerrar la auditoría? ${v.err.length} pendiente(s) y ${v.warn.length} advertencia(s).`,'Cerrar auditoría'))return;if(!v.err.length)a.closeNote='';a.status='cerrada';a.closedAt=now();if(!a.visit.end)a.visit.end=new Date().toTimeString().slice(0,5);touch(a);render();toast('Auditoría cerrada')},
+ reopen:async()=>{if(!await ask('¿Reabrir la auditoría? La firma se borrará.','Reabrir'))return;cur.status='en_curso';cur.closedAt=null;cur.signature='';touch(cur);render()},
+ template:()=>download('plantilla_sitios.csv',csvBlob([SITE_COLS,...[demoSite()].map(s=>SITE_COLS.map(c=>({sitio:s.code,nombre:s.info.name,region:s.info.region,estado:s.info.state,latitud:s.info.lat,longitud:s.info.lon,tipo:s.info.type,altura_torre:s.info.height,direccion:s.info.address,flm:s.info.flm,acceso:s.info.access}[c])))])),
+ delsites:async()=>{if(!await ask('¿Borrar la base de sitios? Las auditorías no se tocan.','Borrar'))return;for(const s of S.sites)await DB.del('sites',s.code);S.sites=[];S.near=null;render()},
+ backup:async()=>{toast('Generando respaldo…');await flush();const b=await buildPackage(S.audits,true);S.settings.lastBackup=now();await saveSettings();await shareOrDownload(`Respaldo_AuditoriaOM_${today()}.zip`,b);render()}
+};
+
+/* ---------- Eventos y enrutado ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){A[b.dataset.act]?.(b.dataset,b);return}if(e.target.id==='modal')closeModal()});
+document.addEventListener('toggle',e=>{const k=e.target.dataset?.key;if(k)e.target.open?openSet.add(k):openSet.delete(k)},true);
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+ if(d.b&&cur){const prev=getPath(cur,d.b);setPath(cur,d.b,t.value);const m=d.b.match(/^findings\.(\d+)\.(\w+)$/);
+  if(m){const f=cur.findings[m[1]];if(m[2]==='category'){f.area=CATS[t.value];if(!f.itemKey)f.kind=t.value}if(m[2]==='status'&&prev!==t.value)f.history.push({at:now(),text:`Estado: ${prev} → ${t.value}`});if(m[2]==='severity'&&f.escalatedAt)f.due=new Date(new Date(f.escalatedAt).getTime()+slaH(t.value)*36e5).toISOString()}
+  touch(cur);paint()}
+ if(d.s){let v=t.value;if(/^(lim|sla)\./.test(d.s)){v=num(v);if(v===null||v<0)return}if(d.s==='stamp')v=!!v;setPath(S.settings,d.s,v);saveSettings()}
+ if(d.flt){S.filter[d.flt]=t.value;render()}
+ if(t.id==='fq'){S.filter.q=t.value;$('#flist').innerHTML=findingsList()}
+ if(t.id==='q'){S.q=t.value;const tmp=document.createElement('div');tmp.innerHTML=V.audits();$('#list').innerHTML=$('#list',tmp).innerHTML}
+ if(t.id==='pick')$('#picks').innerHTML=pickList(t.value)});
+document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;
+ if(d.photo){const files=[...t.files],a=cur;t.value='';if(!files.length)return;toast('Procesando foto…');let n=0;for(const f of files){try{await addPhoto(a,d.photo,f);n++}catch(err){toast('No se pudo agregar la foto: '+(err?.message||err))}}if(d.photo.startsWith('f:'))openSet.add(d.photo);render();if(n)toast(`${n} foto(s) guardada(s)`);return}
+ if(d.fst){const[aid,fid]=d.fst.split(':'),a=S.audits.find(x=>x.id===aid),f=a?.findings.find(x=>x.id===fid);if(f&&f.status!==t.value){f.history.push({at:now(),text:`Estado: ${f.status} → ${t.value}`});f.status=t.value;touch(a);render()}return}
+ if(d.import){const f=t.files[0];t.value='';if(!f)return;try{if(d.import==='csv'){const buf=await f.arrayBuffer();let text;try{text=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(_){text=new TextDecoder('windows-1252').decode(buf)}const sites=sitesFromCSV(text);for(const s of sites){await DB.put('sites',s);S.sites=S.sites.filter(x=>x.code!==s.code).concat(s)}S.near=null;toast(`${sites.length} sitio(s) importado(s)`)}else{await flush();const r=await importPackage(f);toast(`Importadas: ${r.added} · ya al día: ${r.skipped}${r.bad?' · inválidas: '+r.bad:''}`)}render()}catch(err){toast('Error al importar: '+err.message)}return}
+ if(!d.b||!cur)return;
+ if(d.b==='site.code'){const code=cur.site.code.trim(),s=S.sites.find(x=>x.code===code);let msg='';
+  if(s){for(const[k,v]of Object.entries(s.info))if(!String(cur.site[k]||'').trim()&&v)cur.site[k]=v;msg='Datos del sitio cargados de la base. '}
+  const add=carryFor(cur,cur.carry);if(add.length){cur.carry.push(...add);msg+=`${add.length} hallazgo(s) abierto(s) por verificar.`}
+  touch(cur);if(msg)toast(msg.trim());render();return}
+ if(/^findings\.\d+\.title$/.test(d.b))$(':scope > b',t.closest('.card'))&&($(':scope > b',t.closest('.card')).textContent=t.value||'(sin título)');
+ if(/^findings\.\d+\./.test(d.b)&&t.tagName==='SELECT'||d.b==='energy.gen.has')render()});
+async function render(){const seq=render.seq=(render.seq||0)+1,same=location.hash===lastHash,y=scrollY;
+ route=location.hash.replace(/^#\//,'').split('/');if(!V[route[0]])route=['home'];
+ if(!same){stopTool();closeModal();await flush()}
+ if(route[0]==='audit'){cur=S.audits.find(a=>a.id===route[1])||null;if(!cur){location.hash='#/audits';return}if(!same){const ph=await DB.photos(cur.id);if(seq!==render.seq)return;S.photos=ph.sort((a,b)=>a.takenAt.localeCompare(b.takenAt))}}else cur=null;
+ const titles={home:'Auditoría O&M Campo',audits:'Auditorías',new:'Nueva auditoría',findings:'Hallazgos y escalamiento',tools:'Herramientas',settings:'Ajustes'};
+ $('#title').textContent=cur?`${cur.site.code||'Nueva'} ${cur.site.name}`:titles[route[0]];
+ $('#back').hidden=!(cur||route[0]==='new'||(route[0]==='tools'&&route[1]));
+ $('main').innerHTML=V[route[0]]();
+ $$('nav a').forEach(n=>n.classList.toggle('on',n.dataset.v===(route[0]==='audit'||route[0]==='new'?'audits':route[0])));
+ if(cur){paint();drawSign();$$('[data-lock] input,[data-lock] select,[data-lock] textarea,[data-lock] button:not([data-free])').forEach(x=>x.disabled=true);$('.tabs a.on')?.scrollIntoView({block:'nearest',inline:'center'})}
+ if(route[0]==='tools'&&TOOLS[route[1]]){stopTool();toolStop=TOOLS[route[1]]($('#tool'))}
+ lastHash=location.hash;scrollTo(0,same?y:0)}
+$('#back').onclick=()=>go(cur||route[0]==='new'?'#/audits':'#/tools');
+addEventListener('hashchange',render);
+addEventListener('pagehide',()=>{flush()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+(async()=>{await DB.open();const s=await DB.get('meta','settings');if(s)S.settings={...DEFAULTS,...s,lim:{...DEFAULTS.lim,...s.lim},sla:{...DEFAULTS.sla,...s.sla},contacts:s.contacts||{}};S.audits=await DB.all('audits');S.sites=await DB.all('sites');
+ navigator.storage?.persist?.().catch(()=>{});await render();document.body.dataset.ready=1;
+ if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})})();
+</script>
+</body>
+</html>
